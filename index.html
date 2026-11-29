@@ -1027,7 +1027,7 @@ body.no-aloud .say-btn { display: none !important; }
 .coin { width: 1.15em; height: 1.15em; flex: none; display: inline-block; vertical-align: -0.2em; }
 .coin-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 7px; border-radius: 999px; background: color-mix(in srgb, var(--gold) 18%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--gold) 55%, var(--line)); font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .coin-pill b { font-size: 1.02rem; }
-.st-top { margin: 0 0 14px; overflow: hidden; border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line); }
+.st-top { margin: 0; overflow: hidden; border-radius: 18px; background: var(--surface); border: 1.5px solid var(--line); }
 .st-top .sc-scene { display: block; width: 100%; aspect-ratio: 2 / 1; padding: 0; border: 0; border-radius: 0; background: #dfe3ea; cursor: pointer; }
 .st-top .sc-scene svg { width: 100%; height: 100%; display: block; }
 .st-top .sc-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 6px; }
@@ -1105,9 +1105,11 @@ main.wrap:has(#menu[hidden]) .st-top { display: none; }
 .st-trotor, .st-prop { transform-box: fill-box; transform-origin: 50% 50%; animation: stRotor 0.2s linear infinite alternate; }
 .st-prop { animation-name: stProp; }
 @keyframes stProp { from { transform: scaleY(1); } to { transform: scaleY(0.2); } }
+.st-fly { animation: stFly 3s ease-in-out infinite; }
+@keyframes stFly { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, -4px); } }
 .st-item svg * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .st-bob, .st-lb, .st-glow, .st-snow, .st-tail, .st-cape, .st-flag, .st-rotor, .st-trotor, .st-prop { animation: none !important; }
+  .st-bob, .st-lb, .st-glow, .st-snow, .st-tail, .st-cape, .st-flag, .st-rotor, .st-trotor, .st-prop, .st-fly { animation: none !important; }
   .credit-pop.show { animation: none; opacity: 1; transform: translate(-50%, 0); }
 }
 .st-ask { padding: 14px 14px 12px; background: color-mix(in srgb, var(--haem) 10%, var(--surface)); border-bottom: 1.5px solid var(--line); }
@@ -1119,22 +1121,20 @@ main.wrap:has(#menu[hidden]) .st-top { display: none; }
 .st-role button[aria-checked="true"] { background: var(--ink); color: var(--surface); }
 /* the pictures keep their own colours: stop phone browsers from force-darkening them */
 .st-stage, .st-top .sc-scene, .st-item .st-pv, .st-buy .sb-pv { color-scheme: only light; }
+/* Practice and Games fold away on the home screen */
+.home-fold > summary { list-style: none; display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; padding: 13px 44px 13px 16px; position: relative; border-radius: 16px; background: var(--surface); border: 1.5px solid var(--line); cursor: pointer; }
+.home-fold > summary::-webkit-details-marker { display: none; }
+.home-fold > summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: translateY(-70%) rotate(45deg); transition: transform .2s; }
+.home-fold[open] > summary::after { transform: translateY(-30%) rotate(-135deg); }
+.home-fold > summary:hover { border-color: var(--haem); }
+.home-fold .hf-title { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--ink); }
+.home-fold .hf-note { font-size: 0.84rem; color: var(--muted); }
+.home-fold[open] > summary { margin-bottom: 10px; }
+.home-fold > .ready-note { margin-bottom: 10px; }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="st-top" id="stTop" hidden>
-    <div class="st-ask" id="stAsk" hidden>
-      <p>Which course are you in?</p>
-      <div class="st-ask-btns"><button type="button" data-role="para">Paramedicine</button><button type="button" data-role="periop">Perioperative</button></div>
-    </div>
-    <button type="button" class="sc-scene" id="stHomeScene" aria-label="Open your station"></button>
-    <div class="sc-bar">
-      <button type="button" class="sc-open" id="stOpen"><span class="sc-title" id="stTopTitle">Your station</span><span class="sc-note" id="stHomeNote"></span></button>
-      <span class="coin-pill"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#f6c90e" stroke="#b8860b" stroke-width="1.5"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#fff3b0" stroke-width="1"/><path d="M6.3 12.6h3l1.4-3.2 2.4 6.2 1.5-3h3.1" fill="none" stroke="#7a5806" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="stHomeCredits">0</b></span>
-      <button type="button" class="sc-hide" id="stHide" aria-controls="stHomeScene" aria-expanded="true">Hide</button>
-    </div>
-  </div>
   <header id="appHeader">
     <div class="head-top">
       <h1>Name that pathology</h1>
@@ -1170,6 +1170,19 @@ main.wrap:has(#menu[hidden]) .st-top { display: none; }
       </div>
     </div>
 
+    <div class="st-top" id="stTop" hidden>
+      <div class="st-ask" id="stAsk" hidden>
+        <p>Which course are you in?</p>
+        <div class="st-ask-btns"><button type="button" data-role="para">Paramedicine</button><button type="button" data-role="periop">Perioperative</button></div>
+      </div>
+      <button type="button" class="sc-scene" id="stHomeScene" aria-label="Open your station"></button>
+      <div class="sc-bar">
+        <button type="button" class="sc-open" id="stOpen"><span class="sc-title" id="stTopTitle">Your station</span><span class="sc-note" id="stHomeNote"></span></button>
+        <span class="coin-pill"><svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#f6c90e" stroke="#b8860b" stroke-width="1.5"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#fff3b0" stroke-width="1"/><path d="M6.3 12.6h3l1.4-3.2 2.4 6.2 1.5-3h3.1" fill="none" stroke="#7a5806" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="stHomeCredits">0</b></span>
+        <button type="button" class="sc-hide" id="stHide" aria-controls="stHomeScene" aria-expanded="false">Show</button>
+      </div>
+    </div>
+
     <button type="button" class="how-link" id="howBtn" hidden>New here? See how it works</button>
 
     <div class="week-card" id="weekCard">
@@ -1194,7 +1207,8 @@ main.wrap:has(#menu[hidden]) .st-top { display: none; }
       <span class="next-wrap" title="Next level"><span class="next-art sil" id="nextArt" aria-hidden="true"></span><span class="next-lbl">Next</span></span>
     </button>
 
-    <h3 class="sec-label">Practice</h3>
+    <details class="home-fold" id="foldPractice">
+    <summary><span class="hf-title">Practice</span><span class="hf-note">Lectures, random mix, flashcards</span></summary>
     <div class="row-list">
       <details class="lec-picker" id="lecPicker">
         <summary><span class="row-ico ri-lec"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h5v17H6a2 2 0 0 0-2 2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v17h5a2 2 0 0 1 2 2z"/></svg></span><span class="lp-title">Choose a lecture</span><span class="lp-note" id="lecSumNote"></span></summary>
@@ -1220,7 +1234,10 @@ main.wrap:has(#menu[hidden]) .st-top { display: none; }
       </button>
     </div>
 
-    <h3 class="sec-label">Games</h3>
+    </details>
+
+    <details class="home-fold" id="foldGames">
+    <summary><span class="hf-title">Games</span><span class="hf-note">Keep them stable, Time critical, Beat the clock, Hot Seat</span></summary>
     <button type="button" class="ready-note" id="readyNote" hidden></button>
     <div class="tiles">
       <button type="button" class="game-tile gt-stable" id="ksBtn"><span class="gt-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span><span class="big">Keep them stable</span><span class="small">3 chances to keep SpO₂ up</span></button>
@@ -1228,6 +1245,7 @@ main.wrap:has(#menu[hidden]) .st-top { display: none; }
       <button type="button" class="game-tile gt-clock" id="kcBtn"><span class="gt-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v3a5 5 0 0 0 10 0V2M7 22v-3a5 5 0 0 1 10 0v3"/></svg></span><span class="big">Beat the clock</span><span class="small">Most terms in 2–5 min</span></button>
       <button type="button" class="game-tile gt-hot" id="hsBtn"><span class="gt-ico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.6 1.4-4.6 3.5-4.6S21 17.4 21 20"/></svg></span><span class="big">Hot Seat</span><span class="small">Group game for class</span></button>
     </div>
+    </details>
   </section>
 
   <div class="round-head" id="roundHead" hidden>
@@ -2825,7 +2843,8 @@ const ST_SLOTS = {
   tlight: { label: "Theatre light", tab: "theatre", need: true }, ttable: { label: "Operating table", tab: "theatre", need: true }, tmon: { label: "Monitor", tab: "theatre", need: true },
   tpatient: { label: "On the table", tab: "theatre" }, twall: { label: "On the walls", tab: "theatre" },
   flag: { label: "Flags", tab: "amb" },
-  bg: { label: "Where you're parked", periopLabel: "Theatre walls", tab: "scene", need: true }, buddy: { label: "Station buddy", periopLabel: "Theatre buddy", tab: "scene" }
+  bg: { label: "Where you're parked", periopLabel: "Theatre walls", tab: "scene", need: true }, buddy: { label: "Station buddy", periopLabel: "Theatre buddy", tab: "scene" },
+  bird: { label: "Native birds", tab: "scene" }
 };
 
 const ST_ITEMS = [
@@ -3176,6 +3195,45 @@ ST_ITEMS.push(
   { id: "ponytail", slot: "hair", name: "Ponytail", price: 100, under: '<path d="M150 20 Q214 30 206 120 Q200 170 184 196 Q194 130 172 60 Z" fill="#6b4226"/>', svg: hairCap("#6b4226", hairStrands("#8f6040") + '<rect x="152" y="18" width="14" height="16" rx="5" transform="rotate(30 159 26)" fill="#38c6f4"/>') }
 );
 
+/* native birds: tree birds perch on a branch between the person and the vehicle, sea birds fly above,
+   ground birds stand in front of the vehicle */
+const TWIG = '<path d="M106 86 Q140 79 174 84" stroke="#6b4a2f" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M162 83 q8 -9 15 -4 q-6 7 -15 4 Z" fill="#3f8a4a"/><path d="M114 85 q-6 -8 -12 -5 q4 7 12 5 Z" fill="#4e9a57"/>';
+const PERCH_BOX = "100 16 104 104", FLY_BOX = "92 -10 104 104", GROUND_BOX = "272 132 94 94";
+function fanTail(cx, cy, r) {
+  let s = "";
+  for (let i = 0; i < 7; i++) {
+    const a = (138 + i * 14) * Math.PI / 180, x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+    s += '<path d="M' + cx + ' ' + cy + ' L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" stroke="' + (i % 2 ? "#2f2925" : "#3d3530") + '" stroke-width="5" stroke-linecap="round"/><path d="M' + (cx + (r - 3) * Math.cos(a)).toFixed(1) + ' ' + (cy + (r - 3) * Math.sin(a)).toFixed(1) + ' L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>';
+  }
+  return s;
+}
+const feet = (x, y) => '<path d="M' + (x - 3) + ' ' + y + ' v4 M' + (x + 3) + ' ' + y + ' v4" stroke="#3a2a1a" stroke-width="1.6" stroke-linecap="round"/>';
+const BIRDS = [
+  ["piwakawaka", "Pīwakawaka", 100, PERCH_BOX, TWIG + fanTail(134, 76, 17) + '<ellipse cx="141" cy="75" rx="8.5" ry="6" fill="#7a6a5a"/><ellipse cx="143" cy="78" rx="5.5" ry="3.6" fill="#e7c48f"/><circle cx="148" cy="69" r="4.6" fill="#4b4038"/><path d="M145 66.5 q3 -1.5 6 0" stroke="#fff" stroke-width="1.4" fill="none"/><circle cx="149" cy="68.6" r="1.2" fill="#111"/><path d="M152.4 69.4 l3 .6 -3 1 z" fill="#222"/>' + feet(141, 80)],
+  ["tui", "Tūī", 120, PERCH_BOX, TWIG + '<path d="M131 76 L118 84 L122 86 L134 80 Z" fill="#1d2a2e"/><ellipse cx="140" cy="72" rx="10" ry="8" fill="#1f2d33"/><ellipse cx="137" cy="70" rx="6" ry="4" fill="#2f5f5c" opacity=".7"/><circle cx="150" cy="63" r="6" fill="#1f2d33"/><circle cx="152" cy="62" r="1.3" fill="#111"/><path d="M155.5 62 q5 1 6 5" stroke="#111" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="151.5" cy="71" r="2.8" fill="#fff"/><circle cx="154" cy="69.4" r="2.2" fill="#fff"/><path d="M144 66 l2 3 M146 65 l2 3" stroke="#d9e3e8" stroke-width=".8"/>' + feet(140, 79)],
+  ["kereru", "Kererū", 120, PERCH_BOX, TWIG + '<path d="M130 74 L116 80 L120 84 L132 79 Z" fill="#2e6b4f"/><ellipse cx="140" cy="72" rx="12" ry="9.5" fill="#fff"/><path d="M128 70 Q132 60 146 61 Q154 64 152 72 Q140 66 128 70 Z" fill="#2e6b4f"/><ellipse cx="136" cy="68" rx="9" ry="5" fill="#3d7a5c"/><circle cx="151" cy="62" r="6.5" fill="#36755a"/><circle cx="153" cy="61" r="1.8" fill="#d2232a"/><circle cx="153" cy="61" r=".8" fill="#111"/><path d="M157 61.5 l4.5 1.5 -4.5 1.2 z" fill="#d2232a"/>' + feet(141, 81)],
+  ["ruru", "Ruru", 150, PERCH_BOX, TWIG + '<ellipse cx="140" cy="70" rx="10" ry="13" fill="#6b4a2f"/><ellipse cx="140" cy="64" rx="9" ry="7.5" fill="#8a6440"/><g fill="#e8d2a6"><circle cx="135" cy="76" r="1.4"/><circle cx="141" cy="79" r="1.4"/><circle cx="145" cy="74" r="1.4"/><circle cx="138" cy="72" r="1.2"/></g><circle cx="136" cy="63" r="3.8" fill="#f6c91c"/><circle cx="144" cy="63" r="3.8" fill="#f6c91c"/><circle cx="136" cy="63" r="2" fill="#111"/><circle cx="144" cy="63" r="2" fill="#111"/><path d="M140 66 l-1.5 2.5 h3 z" fill="#3a2a1a"/>' + feet(140, 82)],
+  ["kea", "Kea", 160, PERCH_BOX, TWIG + '<path d="M130 76 L117 84 L121 86 L133 80 Z" fill="#55692f"/><ellipse cx="140" cy="72" rx="11" ry="8" fill="#6a7d3a"/><path d="M132 72 Q138 82 148 76 Q140 76 132 72 Z" fill="#e8792b"/><path d="M130 68 Q140 62 148 68" stroke="#4f5f2a" stroke-width="2" fill="none"/><circle cx="150" cy="64" r="6.5" fill="#7a8d44"/><circle cx="151.5" cy="62.5" r="1.3" fill="#111"/><path d="M155 62 q6 0 5 6 q-2 -3 -5 -2 z" fill="#5c5c62"/>' + feet(140, 80)],
+  ["kakapo", "Kākāpō", 240, GROUND_BOX, '<ellipse cx="318" cy="221" rx="16" ry="3" fill="rgba(0,0,0,.18)"/><ellipse cx="318" cy="202" rx="19" ry="17" fill="#6b8f3a"/><path d="M304 196 q4 -3 8 0 M310 206 q4 -3 8 0 M302 208 q4 -3 8 0 M316 214 q4 -3 8 0" stroke="#3f5a22" stroke-width="1.6" fill="none"/><circle cx="330" cy="193" r="10" fill="#c9c46a"/><circle cx="327" cy="190" r="1.6" fill="#111"/><circle cx="334" cy="190" r="1.6" fill="#111"/><path d="M330 194 q4 1 3 6 q-3 -2 -5 -1 z" fill="#8a8a8e"/><path d="M312 218 v4 M324 218 v4" stroke="#7a6a5a" stroke-width="3" stroke-linecap="round"/>'],
+  ["takahe", "Takahē", 200, GROUND_BOX, '<ellipse cx="318" cy="221" rx="15" ry="3" fill="rgba(0,0,0,.18)"/><path d="M312 208 L310 222 M322 208 L325 222" stroke="#d2232a" stroke-width="3.2" stroke-linecap="round"/><ellipse cx="316" cy="199" rx="18" ry="13" fill="#3b55a6"/><path d="M300 196 Q312 186 328 192 Q316 194 300 196 Z" fill="#3f7a5a"/><ellipse cx="310" cy="194" rx="11" ry="5" fill="#4a8a66"/><circle cx="333" cy="186" r="7.5" fill="#33479a"/><circle cx="334" cy="184.5" r="1.4" fill="#111"/><path d="M336 179 Q346 181 346 190 Q342 192 337 190 Z" fill="#e0262f"/><path d="M299 199 l-5 -3 l1 6 z" fill="#fff"/>'],
+  ["pukeko", "Pūkeko", 120, GROUND_BOX, '<ellipse cx="318" cy="221" rx="13" ry="3" fill="rgba(0,0,0,.18)"/><path d="M314 204 L311 221 M322 204 L326 221 M307 221 h8 M322 221 h9" stroke="#e0262f" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="317" cy="196" rx="13" ry="11" fill="#233a8a"/><path d="M305 192 Q316 183 328 190 Q316 192 305 192 Z" fill="#1b1b2a"/><path d="M304 198 l-6 -4 l2 7 z" fill="#fff"/><path d="M326 190 Q330 180 332 176" stroke="#233a8a" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="333" cy="174" r="5.5" fill="#233a8a"/><circle cx="334" cy="172.5" r="1.2" fill="#111"/><path d="M335 168 Q343 170 343 177 Q339 178 336 176 Z" fill="#e0262f"/>'],
+  ["moa", "Moa", 400, "284 40 182 182", '<ellipse cx="360" cy="221" rx="26" ry="4" fill="rgba(0,0,0,.18)"/><path d="M350 168 L347 220 M368 168 L372 220" stroke="#a88a5a" stroke-width="7" stroke-linecap="round"/><path d="M340 221 h12 M366 221 h13" stroke="#a88a5a" stroke-width="4" stroke-linecap="round"/><ellipse cx="358" cy="150" rx="30" ry="25" fill="#7a5a3a"/><path d="M334 146 l-4 6 M340 158 l-3 7 M352 166 l-1 7 M366 166 l1 7 M378 158 l3 6 M346 140 q4 4 8 0 M360 136 q4 4 8 0" stroke="#5a4028" stroke-width="2" fill="none"/><path d="M374 134 Q386 110 382 72" stroke="#7a5a3a" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="383" cy="68" r="6.5" fill="#6b4e32"/><circle cx="385" cy="66.5" r="1.3" fill="#111"/><path d="M388 67 l6 2 -6 2 z" fill="#c9b48a"/>'],
+  ["korora", "Kororā", 120, GROUND_BOX, '<ellipse cx="318" cy="221" rx="10" ry="2.5" fill="rgba(0,0,0,.18)"/><ellipse cx="318" cy="205" rx="10" ry="15" fill="#4f6f95"/><ellipse cx="320" cy="208" rx="6" ry="11" fill="#fff"/><circle cx="321" cy="191" r="6.5" fill="#4f6f95"/><circle cx="323" cy="190" r="1.3" fill="#111"/><path d="M326 191 l5 1 -5 1.5 z" fill="#333"/><path d="M309 202 q-5 6 -3 12" stroke="#3f5a7a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M314 220 h-5 M322 220 h5" stroke="#f2b3a0" stroke-width="2.4" stroke-linecap="round"/>'],
+  ["hoiho", "Hoiho", 160, GROUND_BOX, '<ellipse cx="318" cy="221" rx="12" ry="3" fill="rgba(0,0,0,.18)"/><ellipse cx="318" cy="201" rx="12" ry="19" fill="#5e6f80"/><ellipse cx="321" cy="205" rx="7.5" ry="14" fill="#fff"/><circle cx="321" cy="183" r="8" fill="#9aa7b4"/><path d="M313 182 Q321 176 329 182" stroke="#f2d24a" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="324" cy="181" r="1.8" fill="#f2d24a"/><circle cx="324" cy="181" r=".9" fill="#111"/><path d="M328 184 l6 1.5 -6 1.6 z" fill="#d98a5a"/><path d="M307 198 q-6 8 -3 14" stroke="#4b5b6a" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M313 220 h-6 M323 220 h6" stroke="#f2a7b0" stroke-width="2.6" stroke-linecap="round"/>'],
+  ["tarapunga", "Tarāpunga", 100, GROUND_BOX, '<ellipse cx="318" cy="221" rx="11" ry="2.5" fill="rgba(0,0,0,.18)"/><path d="M315 208 L314 221 M321 208 L323 221" stroke="#d2232a" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="317" cy="200" rx="13" ry="9" fill="#fff"/><path d="M304 198 Q316 190 330 197 L322 204 Q312 204 304 198 Z" fill="#b9c3cc"/><path d="M302 197 l-5 2 5 2 z" fill="#1d1d22"/><circle cx="330" cy="191" r="6" fill="#fff"/><circle cx="331.5" cy="190" r="1.4" fill="#111"/><circle cx="331.5" cy="190" r="2.4" fill="none" stroke="#d2232a" stroke-width=".8"/><path d="M335 191 l7 1.4 -7 1.6 z" fill="#d2232a"/>'],
+  ["torea", "Tōrea", 100, GROUND_BOX, '<ellipse cx="318" cy="221" rx="11" ry="2.5" fill="rgba(0,0,0,.18)"/><path d="M315 207 L314 221 M321 207 L323 221" stroke="#f0a7b0" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="317" cy="199" rx="13" ry="9" fill="#141418"/><circle cx="330" cy="191" r="6" fill="#141418"/><circle cx="332" cy="190" r="1.8" fill="#e8121f"/><path d="M335 191 L350 195 L335 194 Z" fill="#f2671f"/>'],
+  ["toroa", "Toroa", 200, FLY_BOX, '<g class="st-fly"><path d="M142 36 Q120 24 96 30 Q120 30 136 42 Z M146 36 Q168 22 190 26 Q168 30 152 42 Z" fill="#2b2b30"/><ellipse cx="144" cy="40" rx="15" ry="6" fill="#fff"/><path d="M129 40 l-6 -2 l0 5 z" fill="#2b2b30"/><circle cx="157" cy="37.5" r="4.5" fill="#fff"/><circle cx="158.5" cy="36.5" r="1" fill="#111"/><path d="M161 37.5 l8 1.5 -8 1.5 z" fill="#f2b3a0"/></g>'],
+  ["takapu", "Tākapu", 160, FLY_BOX, '<g class="st-fly"><path d="M140 40 Q126 26 110 28 Q124 32 134 44 Z M148 40 Q162 26 178 28 Q164 32 154 44 Z" fill="#fff" stroke="#d6dbe2" stroke-width="1"/><path d="M110 28 l8 2 -5 2 z M178 28 l-8 2 5 2 z" fill="#111"/><ellipse cx="144" cy="42" rx="13" ry="5.5" fill="#fff"/><path d="M131 42 l-7 -3 v6 z" fill="#111"/><circle cx="156" cy="40" r="4.5" fill="#f3e2a0"/><circle cx="157.5" cy="39" r="1" fill="#111"/><path d="M160 40 L169 41.5 L160 42.5 Z" fill="#9aa1ab"/></g>']
+];
+BIRDS.forEach(([id, name, price, box, art]) => ST_ITEMS.push({ id: "bird_" + id, slot: "bird", name: name, price: price, box: box, art: art }));
+// birds are drawn small and scaled up around where they sit or stand
+function stBird(id) {
+  const it = id && ST_BY_ID[id];
+  if (!it || !it.art) return "";
+  const at = it.id === "bird_moa" ? [360, 222, 1.12, 0] : it.box === PERCH_BOX ? [140, 86, 1.55, 12] : it.box === FLY_BOX ? [144, 38, 1.4, 0] : [318, 222, 1.6, 0];
+  return '<g transform="translate(' + (at[0] + at[3]) + ' ' + at[1] + ') scale(' + at[2] + ') translate(' + (-at[0]) + ' ' + (-at[1]) + ')">' + it.art + '</g>';
+}
+
 // prices: everything is half its original price (rounded to the nearest 5)
 ST_ITEMS.forEach(it => { if (it.price) it.price = Math.max(5, Math.round(it.price / 10) * 5); });
 const ST_BY_ID = {};
@@ -3475,7 +3533,7 @@ function stScene(eq, opts) {
   let s = '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"' + (opts.label ? ' role="img" aria-label="' + opts.label + '"' : ' aria-hidden="true"') + '>';
   if (!opts.noBg) s += stBg(eq.bg || "garage");
   if (!opts.noAmb) s += eq.role === "periop" ? stTheatre(eq) : stAmb(eq);
-  if (!opts.noBuddy) s += stBuddy(eq.buddy);
+  if (!opts.noBuddy) s += stBuddy(eq.buddy) + stBird(eq.bird);
   if (!opts.noChar) s += '<g transform="translate(22 32) scale(0.43)"><g class="st-bob">' + stChar(eq) + '</g></g>';
   return s + "</svg>";
 }
@@ -3692,6 +3750,7 @@ function stPreview(id, slot) {
   }
   if (tab === "amb") return stScene(eq, { box: ST_AMB_BOX, noBg: true, noChar: true, noBuddy: true });
   if (slot === "buddy") return stScene(eq, { box: "96 146 106 92", noAmb: true, noChar: true });
+  if (slot === "bird") return stScene(Object.assign({}, eq, { buddy: null }), { box: id ? ST_BY_ID[id].box : "100 22 84 76", noAmb: true, noChar: true });
   return stScene(eq, { noChar: true, noBuddy: true });
 }
 
@@ -3774,7 +3833,7 @@ function paintShop() {
       nm.textContent = none ? "None" : it.name;
       const tag = document.createElement("span");
       tag.className = "st-tag";
-      if (wearing) tag.textContent = slot === "bg" ? "Here now" : slot === "buddy" || stSlotTab(slot) === "amb" ? "On" : "Wearing";
+      if (wearing) tag.textContent = slot === "bg" ? "Here now" : slot === "buddy" || slot === "bird" || stSlotTab(slot) === "amb" ? "On" : "Wearing";
       else if (own) tag.textContent = none ? "Take off" : "Owned";
       else { tag.innerHTML = COIN_SVG; tag.append(" " + fmtCredits(it.price)); }
       b.append(pv, nm, tag);
@@ -3836,7 +3895,7 @@ function stGoal() {
   return left.find(it => it.id === first) || left.find(it => it.price > wallet.c) || left[left.length - 1];
 }
 const STORE_ST_HIDE = "pathSpell.stationHidden.v1";
-let stHidden = load(STORE_ST_HIDE) === "1";
+let stHidden = load(STORE_ST_HIDE) !== "0";   // hidden until a student taps Show
 function paintStationHome() {
   const top = document.getElementById("stTop");
   const box = document.getElementById("stHomeScene");
@@ -3888,6 +3947,14 @@ document.getElementById("stTabs").addEventListener("keydown", e => {
   document.querySelector('.st-tab[data-tab="' + stTab + '"]').focus();
 });
 document.getElementById("sumSpend").addEventListener("click", () => go("station"));
+// Practice and Games on the home screen fold away; remember which ones a student keeps open
+const STORE_FOLDS = "pathSpell.homeFolds.v1";
+let homeFolds = {};
+try { homeFolds = JSON.parse(load(STORE_FOLDS) || "{}") || {}; } catch (e) {}
+document.querySelectorAll(".home-fold").forEach(d => {
+  if (homeFolds[d.id]) d.open = true;
+  d.addEventListener("toggle", () => { homeFolds[d.id] = d.open; store(STORE_FOLDS, JSON.stringify(homeFolds)); });
+});
 paintStationHome();
 
 /* ---------- start screen ---------- */
