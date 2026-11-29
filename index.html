@@ -3176,6 +3176,8 @@ ST_ITEMS.push(
   { id: "ponytail", slot: "hair", name: "Ponytail", price: 100, under: '<path d="M150 20 Q214 30 206 120 Q200 170 184 196 Q194 130 172 60 Z" fill="#6b4226"/>', svg: hairCap("#6b4226", hairStrands("#8f6040") + '<rect x="152" y="18" width="14" height="16" rx="5" transform="rotate(30 159 26)" fill="#38c6f4"/>') }
 );
 
+// prices: everything is half its original price (rounded to the nearest 5)
+ST_ITEMS.forEach(it => { if (it.price) it.price = Math.max(5, Math.round(it.price / 10) * 5); });
 const ST_BY_ID = {};
 ST_ITEMS.forEach(it => { ST_BY_ID[it.id] = it; });
 const ST_DEFAULT = { top: "tee", legs: "trousers", feet: "boots", laces: "blacklaces", vehicle: "roadamb", livery: "classic", lights: "stdlights", wheels: "stdwheels", bg: "garage" };
@@ -3628,6 +3630,36 @@ let stWelcome = 0;
   stWelcome = n;
 })();
 
+/* Scenes are live, animated drawings. Adding ?picture=1 to the address shows them as still pictures
+   instead, which keeps their colours in Samsung Internet's forced dark mode (but stops the animation). */
+const ST_RASTER = /[?&]picture=1/.test(location.search);
+let stDefsInner = null;
+function stPut(el, svg) {
+  if (!ST_RASTER) { el.innerHTML = svg; return; }
+  const token = (el._stTok = (el._stTok || 0) + 1);
+  requestAnimationFrame(() => {
+    if (el._stTok !== token) return;
+    const w = Math.max(40, el.clientWidth || 300), h = Math.max(40, el.clientHeight || Math.round(w * 0.6));
+    const dpr = Math.min(3, window.devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr);
+    if (!stDefsInner) stDefsInner = stDefsSvg(ST_HEAD).match(/<defs>[\s\S]*<\/defs>/)[0];
+    let full = svg.replace(/^<svg /, '<svg width="' + W + '" height="' + H + '" ').replace(/^(<svg[^>]*>)/, "$1" + stDefsInner);
+    if (!/^<svg[^>]*xmlns=/.test(full)) full = full.replace(/^<svg /, '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const img = new Image();
+    img.onload = () => {
+      if (el._stTok !== token) return;
+      try {
+        const c = document.createElement("canvas");
+        c.width = W; c.height = H;
+        c.getContext("2d").drawImage(img, 0, 0, W, H);
+        const lab = (svg.match(/^<svg[^>]*aria-label="([^"]*)"/) || [])[1] || "";
+        el.innerHTML = '<img alt="' + lab + '" src="' + c.toDataURL("image/png") + '" style="width:100%;height:100%;display:block">';
+      } catch (e) { el.innerHTML = svg; }
+    };
+    img.onerror = () => { if (el._stTok === token) el.innerHTML = svg; };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(full);
+  });
+}
+
 /* ---------- station screen ---------- */
 // theatre gear is listed first for periop, and last for paramedics
 const ST_PERIOP_GEAR = ["theatrecap", "heartcap", "rainbowcap", "loupes", "surgmask", "n95", "rainbowmask", "theatrescrubs", "gown", "leadapron", "scrubpants", "clogs", "rainbowclogs", "shoecovers", "forceps", "tray", "bluegloves", "purplegloves", "rainbowgloves"];
@@ -3652,7 +3684,7 @@ function stNone(slot) { return "none:" + slot; }
 function stPreview(id, slot) {
   const eq = id ? stEqWith(id) : Object.assign({}, EQ(), { [slot]: null });
   const tab = stSlotTab(slot);
-  if (slot === "flag" && id) return '<svg viewBox="-6 -10 72 56" aria-hidden="true">' + stFlagArt(id) + '</svg>';
+  if (slot === "flag" && id) return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -10 72 56" aria-hidden="true">' + stFlagArt(id) + '</svg>';
   if (tab === "para") {
     // laces only show on shoes that have them
     if (slot === "laces") { const f = ST_BY_ID[eq.feet]; if (!f || !f.laces) eq.feet = "boots"; }
@@ -3665,7 +3697,7 @@ function stPreview(id, slot) {
 
 function paintStage() {
   const eq = stTry ? stEqWith(stTry) : EQ();
-  document.getElementById("stStage").innerHTML = stScene(eq, { label: stRole() === "periop" ? "Your periop tech in theatre" : "Your paramedic and ambulance" });
+  stPut(document.getElementById("stStage"), stScene(eq, { label: stRole() === "periop" ? "Your periop tech in theatre" : "Your paramedic and ambulance" }));
   const bar = document.getElementById("stBuy");
   document.getElementById("station").classList.toggle("buying", !!stTry);
   if (!stTry) { bar.hidden = true; return; }
@@ -3675,7 +3707,7 @@ function paintStage() {
   const pv = document.getElementById("stBuyPv");
   const bx = box.split(" ").map(Number);
   pv.style.aspectRatio = bx[2] + " / " + bx[3];
-  pv.innerHTML = stScene(eq, { box: box });
+  stPut(pv, stScene(eq, { box: box }));
   const short = it.price - wallet.c;
   bar.hidden = false;
   document.getElementById("stBuyName").textContent = it.name;
@@ -3736,7 +3768,7 @@ function paintShop() {
       b.dataset.id = id;
       const pv = document.createElement("span");
       pv.className = "st-pv" + (slot === "bg" || slot === "buddy" ? " full" : "");
-      pv.innerHTML = stPreview(none ? null : id, slot);
+      stPut(pv, stPreview(none ? null : id, slot));
       const nm = document.createElement("span");
       nm.className = "st-name";
       nm.textContent = none ? "None" : it.name;
@@ -3818,7 +3850,7 @@ function paintStationHome() {
   hb.setAttribute("aria-expanded", stHidden ? "false" : "true");
   hb.setAttribute("aria-label", stHidden ? "Show your station" : "Hide your station");
   box.hidden = stHidden;
-  if (!stHidden) box.innerHTML = stScene(EQ(), { box: "0 26 400 200" });
+  if (!stHidden) stPut(box, stScene(EQ(), { box: "0 26 400 200" }));
   else box.innerHTML = "";
   paintCredits();
   const note = document.getElementById("stHomeNote");
