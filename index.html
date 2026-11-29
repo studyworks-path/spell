@@ -1100,9 +1100,14 @@ main.wrap:has(#menu[hidden]) .st-top { display: none; }
 @keyframes stCape { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(-4deg); } }
 .st-flag { transform-box: fill-box; transform-origin: 0% 50%; animation: stWave 2.2s ease-in-out infinite; }
 @keyframes stWave { 0%, 100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-3deg) scaleX(.96); } }
+.st-rotor { transform-box: fill-box; transform-origin: 50% 50%; animation: stRotor 0.28s linear infinite alternate; }
+@keyframes stRotor { from { transform: scaleX(1); } to { transform: scaleX(0.25); } }
+.st-trotor, .st-prop { transform-box: fill-box; transform-origin: 50% 50%; animation: stRotor 0.2s linear infinite alternate; }
+.st-prop { animation-name: stProp; }
+@keyframes stProp { from { transform: scaleY(1); } to { transform: scaleY(0.2); } }
 .st-item svg * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .st-bob, .st-lb, .st-glow, .st-snow, .st-tail, .st-cape, .st-flag { animation: none !important; }
+  .st-bob, .st-lb, .st-glow, .st-snow, .st-tail, .st-cape, .st-flag, .st-rotor, .st-trotor, .st-prop { animation: none !important; }
   .credit-pop.show { animation: none; opacity: 1; transform: translate(-50%, 0); }
 }
 .st-ask { padding: 14px 14px 12px; background: color-mix(in srgb, var(--haem) 10%, var(--surface)); border-bottom: 1.5px solid var(--line); }
@@ -2815,7 +2820,7 @@ const ST_SLOTS = {
   hair: { label: "Hair", tab: "para" }, hat: { label: "Hats", tab: "para" }, eyes: { label: "Glasses", tab: "para" }, mask: { label: "Masks", tab: "para" }, top: { label: "Tops", tab: "para", need: true },
   legs: { label: "Pants", tab: "para", need: true }, feet: { label: "Shoes", tab: "para", need: true }, laces: { label: "Laces", tab: "para", need: true },
   neck: { label: "Neck", tab: "para" }, hand: { label: "In hand", tab: "para" }, gloves: { label: "Gloves", tab: "para" }, taonga: { label: "Taonga", tab: "para" }, music: { label: "Music", tab: "para" }, back: { label: "On the back", tab: "para" },
-  livery: { label: "Paint", tab: "amb", need: true }, lights: { label: "Light bar", tab: "amb", need: true }, wheels: { label: "Wheels", tab: "amb", need: true },
+  vehicle: { label: "Ride", tab: "amb", need: true }, livery: { label: "Paint", tab: "amb", need: true }, lights: { label: "Light bar", tab: "amb", need: true }, wheels: { label: "Wheels", tab: "amb", need: true },
   decal: { label: "Stickers", tab: "amb" }, roof: { label: "On the roof", tab: "amb" }, glow: { label: "Underglow", tab: "amb" },
   tlight: { label: "Theatre light", tab: "theatre", need: true }, ttable: { label: "Operating table", tab: "theatre", need: true }, tmon: { label: "Monitor", tab: "theatre", need: true },
   tpatient: { label: "On the table", tab: "theatre" }, twall: { label: "On the walls", tab: "theatre" },
@@ -2934,6 +2939,9 @@ const ST_ITEMS = [
 
 /* ambulance and scene items */
 ST_ITEMS.push(
+  { id: "roadamb", slot: "vehicle", role: "para", name: "Road ambulance", price: 0 },
+  { id: "heli", slot: "vehicle", role: "para", name: "Rescue helicopter", price: 1200 },
+  { id: "plane", slot: "vehicle", role: "para", name: "Air ambulance plane", price: 1500 },
   { id: "classic", slot: "livery", role: "para", name: "Classic white", price: 0 },
   { id: "battenburg", slot: "livery", role: "para", name: "Battenburg", price: 200 },
   { id: "racing", slot: "livery", role: "para", name: "Racing stripes", price: 150 },
@@ -3170,7 +3178,7 @@ ST_ITEMS.push(
 
 const ST_BY_ID = {};
 ST_ITEMS.forEach(it => { ST_BY_ID[it.id] = it; });
-const ST_DEFAULT = { top: "tee", legs: "trousers", feet: "boots", laces: "blacklaces", livery: "classic", lights: "stdlights", wheels: "stdwheels", bg: "garage" };
+const ST_DEFAULT = { top: "tee", legs: "trousers", feet: "boots", laces: "blacklaces", vehicle: "roadamb", livery: "classic", lights: "stdlights", wheels: "stdwheels", bg: "garage" };
 const ST_DEFAULT_PERIOP = { role: "periop", hat: "theatrecap", top: "theatrescrubs", legs: "scrubpants", feet: "clogs", laces: "blacklaces", tlight: "stdlight", ttable: "stdtable", tmon: "stdmon", bg: "theatregreen" };
 
 function stItemSvg(id, ctx) {
@@ -3240,7 +3248,66 @@ function stLivery(id) {
   if (id === "gold") return '<rect x="160" y="80" width="240" height="130" fill="url(#stGoldWide)"/><path d="M190 96 L230 96 L170 200 L160 200 Z" fill="#fff" opacity=".18"/>';
   return band(80, 130, "#f7f7f2") + band(166, 10, "#1d6b3a") + band(178, 4, "#e3ec2c");
 }
+
+/* the rescue helicopter and the air ambulance plane share the paint, underglow and flag */
+const HELI_BODY = "M232 128 Q238 112 268 110 L320 110 Q352 112 362 140 Q370 164 360 186 Q354 194 340 194 L250 194 Q236 194 232 180 L232 156 L178 146 L170 128 L166 118 L176 118 L186 134 L232 140 Z";
+const PLANE_BODY = "M160 150 Q160 138 176 137 L352 139 Q388 143 396 162 Q388 182 352 185 L176 185 Q160 185 160 172 Z M162 140 L174 84 L198 84 L214 140 Z";
+function stAirText(t, x, y, size, col) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="' + size + '" letter-spacing=".8" fill="' + col + '">' + t + '</text>'; }
+function stLiveryText(liv) { return { battenburg: "#1d6b3a", racing: "#2557d6", pink: "#b0186a", flames: "#f6d31c", rainbow: "#ffffff", galaxy: "#ffffff", gold: "#7a5806" }[liv] || "#1d6b3a"; }
+function stGlow(eq, cx, rx) {
+  if (!eq.glow) return "";
+  const gc = { pinkglow: "#ff4fb0", greenglow: "#3dff7a" }[eq.glow];
+  return '<ellipse class="st-glow" cx="' + cx + '" cy="216" rx="' + rx + '" ry="10" fill="' + (gc || "url(#stRainbowH)") + '" opacity=".8" filter="url(#stBlur)"/>';
+}
+function stHeli(eq) {
+  const liv = eq.livery || "classic";
+  let s = stGlow(eq, 290, 80);
+  // skids
+  s += '<path d="M256 194 L250 212 M330 194 L336 212" stroke="#5b6068" stroke-width="4"/><path d="M226 214 H352 Q362 214 364 206" stroke="#3a3d43" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  // body + paint
+  s += '<g clip-path="url(#stHeliClip)">' + stLivery(liv) + '</g><path d="' + HELI_BODY + '" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>';
+  // windscreen, windows, door
+  s += '<path d="M330 114 Q352 118 360 142 L360 152 L328 152 Z" fill="#26364a"/><path d="M336 120 Q346 124 352 136" stroke="#fff" stroke-width="2" opacity=".4" fill="none"/>';
+  s += '<rect x="280" y="120" width="40" height="28" rx="5" fill="#d6e2ec" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><path d="M276 116 V192 M324 116 V192" stroke="rgba(0,0,0,.22)" stroke-width="2"/>';
+  s += '<rect x="250" y="151" width="68" height="14" rx="3" fill="rgba(255,255,255,.75)"/>' + stAirText("RESCUE", 284, 162, 11.5, "#c8102e");
+  // tail fin and tail rotor
+  s += '<path d="M166 118 L160 100 L172 100 L180 126 Z" fill="#e03a2f"/><g class="st-trotor"><circle cx="168" cy="110" r="13" fill="rgba(120,125,135,.25)"/><path d="M168 97 V123" stroke="#4a4f57" stroke-width="2.5"/></g>';
+  // flag painted on the tail boom
+  if (eq.flag) s += '<g transform="translate(196 133) scale(.32)">' + stFlagArt(eq.flag) + '</g>';
+  // mast and main rotor
+  s += '<rect x="286" y="96" width="10" height="16" rx="2" fill="#5b6068"/><ellipse cx="291" cy="96" rx="6" ry="3" fill="#3a3d43"/>';
+  s += '<g class="st-rotor"><ellipse cx="291" cy="94" rx="112" ry="3.2" fill="rgba(70,75,85,.85)"/><ellipse cx="291" cy="94" rx="112" ry="7" fill="rgba(120,125,135,.18)"/></g>';
+  s += '<circle cx="361" cy="182" r="3" fill="#ff2a2a" class="st-lb a"/><circle cx="240" cy="194" r="3" fill="#ff2a2a" class="st-lb b"/>';
+  return s;
+}
+function stPlane(eq) {
+  const liv = eq.livery || "classic";
+  const rim = { chrome: "url(#stChrome)", goldwheels: "url(#stGold)", rainbowwheels: "url(#stRainbowR)" }[eq.wheels] || "#9aa0a8";
+  let s = stGlow(eq, 280, 110);
+  // landing gear
+  s += '<path d="M262 184 L262 206 M368 182 L368 208" stroke="#5b6068" stroke-width="4"/>';
+  [[262, 210, 11], [368, 212, 9]].forEach(([x, y, r]) => { s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#1c1e22"/><circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.5) + '" fill="' + rim + '"/>'; });
+  // tailplane behind
+  s += '<path d="M168 128 L150 122 L150 130 L170 136 Z" fill="#c7ccd2" stroke="rgba(0,0,0,.25)" stroke-width="1"/>';
+  // fuselage + fin, painted
+  s += '<g clip-path="url(#stPlaneClip)">' + stLivery(liv) + '</g><path d="' + PLANE_BODY + '" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2"/>';
+  // cockpit and cabin windows
+  s += '<path d="M360 146 Q378 148 386 158 L360 158 Z" fill="#26364a"/>';
+  for (let i = 0; i < 6; i++) s += '<ellipse cx="' + (238 + i * 18) + '" cy="158" rx="4.6" ry="5.4" fill="#d6e2ec" stroke="rgba(0,0,0,.25)" stroke-width="1"/>';
+  s += '<path d="M222 142 V182 M226 142 V182" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/>';
+  s += '<rect x="234" y="139.5" width="96" height="10" rx="2" fill="rgba(255,255,255,.75)"/>' + stAirText("AIR AMBULANCE", 282, 147.5, 8.2, "#c8102e");
+  // wing, engine and spinning propeller
+  s += '<ellipse cx="270" cy="176" rx="70" ry="5" fill="#b9c0c8" stroke="rgba(0,0,0,.3)" stroke-width="1.2"/>';
+  s += '<path d="M284 168 H322 Q332 170 332 176 Q332 182 322 184 H284 Z" fill="#e6e9ee" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><path d="M332 174 l6 0" stroke="#3a3d43" stroke-width="4" stroke-linecap="round"/>';
+  s += '<g class="st-prop"><ellipse cx="340" cy="176" rx="3" ry="20" fill="rgba(70,75,85,.75)"/></g><ellipse cx="340" cy="176" rx="2" ry="20" fill="rgba(120,125,135,.18)"/>';
+  // flag painted on the tail fin
+  if (eq.flag) s += '<g transform="translate(180 98) scale(.36)">' + stFlagArt(eq.flag) + '</g>';
+  s += '<circle cx="176" cy="86" r="3" fill="#ff2a2a" class="st-lb a"/><circle cx="394" cy="162" r="2.5" fill="#fff4b0"/>';
+  return s;
+}
 function stAmb(eq) {
+  if (eq.vehicle === "heli") return stHeli(eq);
+  if (eq.vehicle === "plane") return stPlane(eq);
   const liv = eq.livery || "classic";
   const textCol = { battenburg: "#1d6b3a", racing: "#2557d6", pink: "#b0186a", flames: "#f6d31c", rainbow: "#ffffff", galaxy: "#ffffff", gold: "#7a5806" }[liv] || "#1d6b3a";
   let s = "";
@@ -3425,6 +3492,7 @@ function stDefsSvg(headSrc) {
     '<clipPath id="stRmaskClip"><path d="M50 124 Q100 112 150 124 L146 166 Q100 186 54 166 Z"/></clipPath>' +
     '<clipPath id="stHawClip"><path d="' + TORSO + '"/></clipPath>' +
     '<clipPath id="stSurfClip"><path d="M198 148 C215 190 223 252 221 322 C219 392 211 426 198 432 C185 426 177 392 175 322 C173 252 181 190 198 148 Z"/></clipPath>' +
+    '<clipPath id="stHeliClip"><path d="' + HELI_BODY + '"/></clipPath><clipPath id="stPlaneClip"><path d="' + PLANE_BODY + '"/></clipPath>' +
     '<clipPath id="stUJClip"><rect width="30" height="18"/></clipPath>' +
     '<clipPath id="stFlagClip"><rect width="60" height="36"/></clipPath>' +
     '<linearGradient id="stPounamu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd3a8"/><stop offset=".45" stop-color="#2f8a55"/><stop offset="1" stop-color="#17482b"/></linearGradient>' +
@@ -3563,7 +3631,7 @@ let stWelcome = 0;
 /* ---------- station screen ---------- */
 // theatre gear is listed first for periop, and last for paramedics
 const ST_PERIOP_GEAR = ["theatrecap", "heartcap", "rainbowcap", "loupes", "surgmask", "n95", "rainbowmask", "theatrescrubs", "gown", "leadapron", "scrubpants", "clogs", "rainbowclogs", "shoecovers", "forceps", "tray", "bluegloves", "purplegloves", "rainbowgloves"];
-const ST_TAB_NAMES = { para: { para: "Paramedic", amb: "Ambulance", scene: "Scene" }, periop: { para: "Periop", amb: "Theatre", scene: "Scene" } };
+const ST_TAB_NAMES = { para: { para: "Paramedic", amb: "Vehicle", scene: "Scene" }, periop: { para: "Periop", amb: "Theatre", scene: "Scene" } };
 const ST_TABS = ST_TAB_NAMES.para;
 // the middle tab is the ambulance for paramedics and the theatre for periop
 function stSlotTab(slot) { const t = ST_SLOTS[slot].tab; return t === "theatre" ? "amb" : t; }
@@ -3649,6 +3717,10 @@ function paintShop() {
     const h = document.createElement("h3");
     h.className = "sec-label st-slot";
     h.textContent = stRole() === "periop" && S.periopLabel ? S.periopLabel : S.label;
+    const ride = EQ().vehicle || "roadamb";
+    if (stRole() === "para" && ride !== "roadamb") {
+      if (["lights", "decal", "roof"].indexOf(slot) >= 0 || (slot === "wheels" && ride === "heli")) h.textContent += " (road ambulance only)";
+    }
     const grid = document.createElement("div");
     grid.className = "st-grid";
     const rank = it => (ST_PERIOP_GEAR.indexOf(it.id) >= 0) === (stRole() === "periop") ? 0 : 1;
