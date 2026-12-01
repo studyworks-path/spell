@@ -5,7 +5,10 @@
    Optional init settings: name (function giving the student's first name, for the station sign), streak (function giving the
    current daily streak, for the whiteboard), streakFreeze: true (sells streak freezes; spend one with Station.useStreakFreeze()),
    badgeHow: { badge_first, badge_ten, badge_weak, badge_all } (how each badge is earned). Unlock a badge with Station.unlock(id).
-   Station.avatar(box) gives an SVG of the paramedic's head and shoulders in their current gear. */
+   Station.avatar(box) gives an SVG of the paramedic's head and shoulders in their current gear.
+   Name That Pathology copy: roles: true adds a Paramedicine / Perioperative choice. Each keeps its own outfit and scene,
+   credits and gear are shared, and periop gets a theatre in place of the vehicle. Station.role() and Station.setRole(r).
+   A "stationchange" event fires on document whenever the paramedic's look may have changed (and when the station closes). */
 (function () {
 "use strict";
 const ST_HEAD = "data:image/webp;base64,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";
@@ -1347,8 +1350,25 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 
 // paramedic only: drop theatre items and the theatre slots
 const PARA_ITEMS = ST_ITEMS.filter(it => it.role !== "periop");
+// with roles on, periop students get the theatre, theatre gear and the shared gear (no vehicle, weather or garage extras)
+let role = "para";
+const PERIOP_HIDE = ["sky", "sdoor", "ssign", "sboard", "scab", "scoffee", "slounge"];
+const PERIOP_ITEMS = ST_ITEMS.filter(it => it.role !== "para" && PERIOP_HIDE.indexOf(it.slot) < 0);
+function roleItems() { return role === "periop" ? PERIOP_ITEMS : PARA_ITEMS; }
+const PERIOP_TABS = { para: "Periop", amb: "Theatre", scene: "Scene", station: "Extras" };
+function tabName(k) { return (role === "periop" ? PERIOP_TABS : KIT_TABS)[k]; }
+function roleTitle() { return role === "periop" ? (cfg.periopTitle || "Your theatre") : cfg.title; }
 const PERIOP_FIRST = ["theatrecap", "heartcap", "rainbowcap", "loupes", "surgmask", "n95", "rainbowmask", "theatrescrubs", "gown", "leadapron", "scrubpants", "clogs", "rainbowclogs", "shoecovers", "forceps", "tray"];
 const KIT_TABS = { para: "Paramedic", amb: "Vehicle", scene: "Scene", station: "Station" };
+const KIT_ROLE_CSS =
+  ".stk-role { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: 999px; background: var(--surface, #ffffff); border: 1.5px solid var(--line, #e3e0ea); max-width: 320px; }" +
+  ".stk-role button { padding: 8px 6px; border: 0; border-radius: 999px; background: transparent; color: var(--muted, #6b6878); font: inherit; font-weight: 700; cursor: pointer; }" +
+  ".stk-role button[aria-checked=\"true\"] { background: var(--ink, #1d1b24); color: var(--surface, #ffffff); }" +
+  ".stk-ask { padding: 14px 14px 12px; border-top: 1.5px solid var(--line, #e3e0ea); background: color-mix(in srgb, var(--haem, #5b2ea6) 10%, var(--surface, #ffffff)); }" +
+  ".stk-ask[hidden] { display: none; }" +
+  ".stk-ask p { margin: 0 0 10px; font-weight: 700; font-size: 1.05rem; }" +
+  ".stk-ask-btns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }" +
+  ".stk-ask-btns button { min-width: 0; padding: 11px 4px; font: inherit; font-size: clamp(0.85rem, 4vw, 1rem); overflow-wrap: anywhere; font-weight: 700; border-radius: 12px; border: 1.5px solid var(--line, #e3e0ea); background: var(--surface, #ffffff); color: var(--ink, #1d1b24); cursor: pointer; }";
 const KIT_CROP = {
   hair: "-14 -72 228 300", hat: "-12 -78 224 196", eyes: "22 34 156 104", mask: "22 70 156 130", top: "12 176 176 160", legs: "24 300 152 148",
   feet: "26 384 148 60", laces: "26 384 148 60", neck: "34 180 132 136", taonga: "44 192 112 112", music: "-10 160 230 230",
@@ -1372,6 +1392,15 @@ function loadWallet() {
   wallet.fz = Math.max(0, Math.round(wallet.fz || 0));
   // the korowai has left the shop: give back what it cost
   if (wallet.own.indexOf("korowai") >= 0) { wallet.own = wallet.own.filter(id => id !== "korowai"); wallet.c += 250; wallet.refund = 250; }
+  if (cfg.roles) {
+    if (!wallet.eqs || typeof wallet.eqs !== "object") wallet.eqs = {};
+    if (!wallet.eqs.para && wallet.eq && Object.keys(wallet.eq).length) wallet.eqs.para = wallet.eq;
+    wallet.eqs.para = fixEq(wallet.eqs.para, "para");
+    wallet.eqs.periop = fixEq(wallet.eqs.periop, "periop");
+    role = wallet.role === "periop" ? "periop" : "para";
+    wallet.eq = wallet.eqs[role];
+    return;
+  }
   const e = Object.assign({}, ST_DEFAULT, wallet.eq || {});
   e.role = "para";
   Object.keys(e).forEach(slot => {
@@ -1380,6 +1409,36 @@ function loadWallet() {
     if (e[slot] && (!it || it.role === "periop")) e[slot] = ST_DEFAULT[slot] || null;
   });
   wallet.eq = e;
+}
+// an outfit for one role: defaults filled in, and anything that belongs to the other role (or has left the shop) put back
+function fixEq(eq, r) {
+  const d = r === "periop" ? ST_DEFAULT_PERIOP : ST_DEFAULT;
+  const e = Object.assign({}, d, eq || {});
+  e.role = r;
+  Object.keys(e).forEach(slot => {
+    if (slot === "role") return;
+    const it = e[slot] && ST_BY_ID[e[slot]];
+    if (e[slot] && (!it || (it.role && it.role !== r) || (r === "periop" && PERIOP_HIDE.indexOf(it.slot) >= 0))) e[slot] = d[slot] || null;
+  });
+  return e;
+}
+function setRole(r, quiet) {
+  if (!cfg.roles || !kitReady) return;
+  r = r === "periop" ? "periop" : "para";
+  const switched = r !== role || !wallet.role;
+  role = r; wallet.role = r; wallet.eq = wallet.eqs[r]; trying = null;
+  save();
+  paintRoleBits();
+  if (!$k("stkOverlay").hidden) { paintStage(); paintShop(); }
+  paintHome();
+  changed();
+  if (switched && !quiet) toast(r === "periop" ? "Switched to periop. Your paramedic outfit is saved." : "Switched to paramedic. Your periop outfit is saved.");
+}
+function paintRoleBits() {
+  if (!cfg.roles) return;
+  document.querySelectorAll(".stk-tab").forEach(b => { b.textContent = tabName(b.dataset.tab); });
+  document.querySelectorAll(".stk-role button").forEach(b => b.setAttribute("aria-checked", b.dataset.role === role ? "true" : "false"));
+  const t = $k("stkTitle"); if (t) t.textContent = roleTitle();
 }
 
 /* ---------- earning ---------- */
@@ -1413,7 +1472,7 @@ function paintCredits() {
 
 /* ---------- shop ---------- */
 function eqWith(id) { const e = Object.assign({}, wallet.eq); if (id) e[ST_BY_ID[id].slot] = id; return e; }
-function slotTab(slot) { const t = ST_SLOTS[slot].tab; return t === "theatre" ? null : t; }
+function slotTab(slot) { const t = ST_SLOTS[slot].tab; return t === "theatre" ? (role === "periop" ? "amb" : null) : t; }
 const FULL_TILES = ["bg", "buddy", "sky", "sdoor", "ssign", "sboard", "scab", "scoffee", "slounge"];
 const STATION_BOX = { sdoor: "150 0 250 150", ssign: "188 14 180 108", sboard: "84 20 90 54", scab: "80 70 110 66", scoffee: "62 120 160 96", slounge: "-16 140 150 90" };
 function preview(id, slot) {
@@ -1436,8 +1495,8 @@ function preview(id, slot) {
 }
 function paintStage() {
   const e = trying ? eqWith(trying) : Object.assign({}, wallet.eq);
-  if (tab === "station") e.bg = "garage";
-  $k("stkStage").innerHTML = stScene(e, { label: "Your paramedic and vehicle" });
+  if (tab === "station" && role !== "periop") e.bg = "garage";
+  $k("stkStage").innerHTML = stScene(e, { label: role === "periop" ? "Your periop tech in theatre" : "Your paramedic and vehicle" });
   const bar = $k("stkBuy");
   $k("stkOverlay").classList.toggle("buying", !!trying);
   if (!trying) { bar.hidden = true; return; }
@@ -1463,17 +1522,18 @@ function paintShop() {
   const box = $k("stkShop");
   box.innerHTML = "";
   const ride = wallet.eq.vehicle || "roadamb";
-  if (tab === "station") { const p = document.createElement("p"); p.className = "stk-note"; p.textContent = "These show at your station garage (Scene tab, Station garage)."; box.appendChild(p); }
-  Object.keys(ST_SLOTS).filter(slot => slotTab(slot) === tab && PARA_ITEMS.some(it => it.slot === slot) && (slot !== "freeze" || cfg.streakFreeze)).forEach(slot => {
+  if (tab === "station" && role !== "periop") { const p = document.createElement("p"); p.className = "stk-note"; p.textContent = "These show at your station garage (Scene tab, Station garage)."; box.appendChild(p); }
+  const items = roleItems();
+  Object.keys(ST_SLOTS).filter(slot => slotTab(slot) === tab && items.some(it => it.slot === slot) && (slot !== "freeze" || cfg.streakFreeze)).forEach(slot => {
     const S = ST_SLOTS[slot];
     const h = document.createElement("h3");
     h.className = "stk-slot";
     const sup = VEH_SLOTS[ride] || VEH_SLOTS.roadamb;
-    h.textContent = S.label + (["lights", "decal", "roof", "wheels"].indexOf(slot) >= 0 && sup.indexOf(slot) < 0 ? " (not on this ride)" : slot === "horn" ? " (tap the picture to hear it)" : "");
+    h.textContent = (role === "periop" && S.periopLabel ? S.periopLabel : S.label) + (["lights", "decal", "roof", "wheels"].indexOf(slot) >= 0 && sup.indexOf(slot) < 0 ? " (not on this ride)" : slot === "horn" ? " (tap the picture to hear it)" : "");
     const grid = document.createElement("div");
     grid.className = "stk-grid";
-    const rank = it => PERIOP_FIRST.indexOf(it.id) >= 0 ? 1 : 0;
-    const ids = (S.need || slot === "freeze" ? [] : ["none:" + slot]).concat(PARA_ITEMS.filter(it => it.slot === slot).sort((a, b) => rank(a) - rank(b)).map(it => it.id));
+    const rank = it => PERIOP_FIRST.indexOf(it.id) >= 0 ? (role === "periop" ? -1 : 1) : 0;
+    const ids = (S.need || slot === "freeze" ? [] : ["none:" + slot]).concat(items.filter(it => it.slot === slot).sort((a, b) => rank(a) - rank(b)).map(it => it.id));
     ids.forEach(id => {
       const none = id.indexOf("none:") === 0, it = none ? null : ST_BY_ID[id];
       const wearing = none ? !wallet.eq[slot] : wallet.eq[slot] === id, own = none || owns(id);
@@ -1512,7 +1572,7 @@ function pick(id, slot) {
   else if (owns(id)) { wallet.eq[slot] = id; trying = null; save(); }
   else trying = trying === id ? null : id;
   if (slot === "horn" && id.indexOf("none:") !== 0) hornPlay(id);
-  paintStage(); paintShop(); paintHome();
+  paintStage(); paintShop(); paintHome(); changed();
 }
 function buy() {
   const it = trying && ST_BY_ID[trying];
@@ -1521,6 +1581,7 @@ function buy() {
   wallet.c -= it.price; wallet.own.push(it.id); wallet.eq[it.slot] = it.id; trying = null;
   save(); paintCredits(); paintStage(); paintShop(); paintHome();
   toast("Sweet as! " + it.name + (it.slot === "bg" ? " unlocked." : " is yours."));
+  changed();
 }
 
 /* ---------- badges ---------- */
@@ -1533,6 +1594,7 @@ function unlock(id, quiet) {
   if (!wallet.eq.badge) wallet.eq.badge = id;
   save();
   if (!quiet) toast("New badge: " + it.name + ". It's on your paramedic now.");
+  changed();
   paintHome(); if (!$k("stkOverlay").hidden) { paintStage(); paintShop(); }
   return true;
 }
@@ -1555,25 +1617,27 @@ function open() {
   o.scrollTop = 0;
   $k("stkBack").focus();
 }
+function changed() { try { document.dispatchEvent(new CustomEvent("stationchange")); } catch (e) {} }
 function close() {
   const o = $k("stkOverlay");
   if (!o || o.hidden) return;
   o.hidden = true; o.classList.remove("buying"); trying = null;
   document.documentElement.classList.remove("stk-lock");
   paintHome();
+  changed();
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 
 /* ---------- small bar for the host's home screen ---------- */
 function goal() {
-  const left = PARA_ITEMS.filter(it => it.price > 0 && !it.consumable && !owns(it.id)).sort((a, b) => a.price - b.price);
+  const left = roleItems().filter(it => it.price > 0 && !it.consumable && !it.badge && !owns(it.id)).sort((a, b) => a.price - b.price);
   if (!left.length) return null;
-  return left.find(it => it.id === "rainbowlaces") || left.find(it => it.price > wallet.c) || left[left.length - 1];
+  return left.find(it => it.id === (role === "periop" ? "rainbowcap" : "rainbowlaces")) || left.find(it => it.price > wallet.c) || left[left.length - 1];
 }
 function homeNote() {
   const g = goal();
-  const canBuy = PARA_ITEMS.some(it => it.price > 0 && !it.consumable && !owns(it.id) && it.price <= wallet.c);
-  if (!wallet.e) return "Earn credits as you learn, then spend them on gear. Start with rainbow laces.";
+  const canBuy = roleItems().some(it => it.price > 0 && !it.consumable && !it.badge && !owns(it.id) && it.price <= wallet.c);
+  if (!wallet.e) return "Earn credits as you learn, then spend them on gear. Start with " + (role === "periop" ? "a rainbow scrub cap." : "rainbow laces.");
   if (!g) return "You've got the lot. Legend.";
   if (canBuy && g.price <= wallet.c) return "You can afford the " + g.name.toLowerCase() + " now.";
   if (canBuy) return "You've got enough for something new. Have a look.";
@@ -1585,7 +1649,12 @@ function mountHome(el) {
   el.classList.add("stk-home");
   el.innerHTML = '<button type="button" class="stk-hscene" aria-label="Open ' + esc(cfg.title.toLowerCase()) + '"></button>' +
     '<div class="stk-hbar"><button type="button" class="stk-hopen"><span class="stk-htitle">' + esc(cfg.title) + '</span><span class="stk-hrank" hidden></span><span class="stk-hnote"></span></button>' +
-    '<span class="stk-pill">' + KIT_COIN + '<b class="stk-credits">0</b></span><button type="button" class="stk-hhide"></button></div>';
+    '<span class="stk-pill">' + KIT_COIN + '<b class="stk-credits">0</b></span><button type="button" class="stk-hhide"></button></div>' +
+    (cfg.roles ? '<div class="stk-ask" hidden><p>Which course are you in?</p><div class="stk-ask-btns"><button type="button" data-role="para">Paramedicine</button><button type="button" data-role="periop">Perioperative</button></div></div>' : '');
+  el.querySelectorAll(".stk-ask button").forEach(b => b.addEventListener("click", () => {
+    setRole(b.dataset.role, true);
+    toast("Sorted. You can switch any time in " + (b.dataset.role === "periop" ? "your theatre." : "your station."));
+  }));
   el.querySelector(".stk-hscene").addEventListener("click", open);
   el.querySelector(".stk-hopen").addEventListener("click", open);
   el.querySelector(".stk-hhide").addEventListener("click", () => { hidden = !hidden; kitStore(KEY + ".hidden", hidden ? "1" : "0"); paintHome(); });
@@ -1603,6 +1672,9 @@ function paintHome() {
     hb.textContent = hidden ? "Show" : "Hide";
     hb.setAttribute("aria-expanded", hidden ? "false" : "true");
     el.querySelector(".stk-hnote").textContent = homeNote();
+    const tt = el.querySelector(".stk-htitle"); if (tt) tt.textContent = roleTitle();
+    const ask = el.querySelector(".stk-ask"); if (ask) ask.hidden = !!wallet.role;
+    const op = el.querySelector(".stk-hscene"); if (op) op.setAttribute("aria-label", "Open " + roleTitle().toLowerCase());
     const rk = el.querySelector(".stk-hrank"), ti = ST_BY_ID[wallet.eq.title];
     rk.hidden = !ti; if (ti) { rk.textContent = ti.name; rk.style.color = ti.col; }
   });
@@ -1616,9 +1688,10 @@ const KIT_HTML = () =>
   '<div class="stk-toast" id="stkToast" role="status" aria-live="polite"></div>' +
   '<div class="stk-overlay" id="stkOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="stkTitle"><div class="stk-wrap">' +
   '<div class="stk-head"><button type="button" class="stk-back" id="stkBack">← Back</button><span class="stk-pill">' + KIT_COIN + '<b class="stk-credits">0</b> credits</span></div>' +
-  '<h2 class="stk-title" id="stkTitle">' + esc(cfg.title) + '</h2><span class="stk-rank" id="stkRank" hidden></span>' +
+  '<h2 class="stk-title" id="stkTitle">' + esc(roleTitle()) + '</h2><span class="stk-rank" id="stkRank" hidden></span>' +
+  (cfg.roles ? '<div class="stk-role" role="radiogroup" aria-label="Your course"><button type="button" role="radio" data-role="para" aria-checked="false">Paramedic</button><button type="button" role="radio" data-role="periop" aria-checked="false">Periop</button></div>' : '') +
   '<div class="stk-stage" id="stkStage"></div>' +
-  '<div class="stk-tabs" id="stkTabs" role="tablist" aria-label="Shop">' + Object.keys(KIT_TABS).map(k => '<button type="button" class="stk-tab" role="tab" data-tab="' + k + '">' + KIT_TABS[k] + '</button>').join("") + '</div>' +
+  '<div class="stk-tabs" id="stkTabs" role="tablist" aria-label="Shop">' + Object.keys(KIT_TABS).map(k => '<button type="button" class="stk-tab" role="tab" data-tab="' + k + '">' + tabName(k) + '</button>').join("") + '</div>' +
   '<div id="stkShop" role="tabpanel"></div>' +
   '<details class="stk-how"><summary>How credits work</summary><p>' + esc(cfg.howText) + '</p><p>Tap anything to try it on before you buy. Credits and gear are saved on this device.</p></details>' +
   '</div>' +
@@ -1634,9 +1707,10 @@ function init(options) {
   KEY = "station." + String(cfg.appId).replace(/[^a-z0-9_-]/gi, "") + ".v1";
   loadWallet();
   hidden = kitLoad(KEY + ".hidden") !== "0";
-  const st = document.createElement("style"); st.id = "stkStyle"; st.textContent = KIT_CSS; document.head.appendChild(st);
+  const st = document.createElement("style"); st.id = "stkStyle"; st.textContent = KIT_CSS + (cfg.roles ? KIT_ROLE_CSS : ""); document.head.appendChild(st);
   const holder = document.createElement("div"); holder.id = "stkRoot"; holder.innerHTML = KIT_HTML(); document.body.appendChild(holder);
   $k("stkBack").addEventListener("click", close);
+  document.querySelectorAll(".stk-role button").forEach(b => b.addEventListener("click", () => setRole(b.dataset.role)));
   $k("stkStage").addEventListener("click", () => { const t = trying && ST_BY_ID[trying]; hornPlay(t && t.slot === "horn" ? t.id : wallet.eq.horn); });
   $k("stkBuyBtn").addEventListener("click", buy);
   $k("stkBuyCancel").addEventListener("click", () => { trying = null; paintStage(); paintShop(); });
@@ -1650,6 +1724,7 @@ function init(options) {
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   kitReady = true;
+  paintRoleBits();
   // one-off welcome credits for what a student already did in this app before the station existed
   if (!wallet.bp) {
     let n = 0;
@@ -1676,6 +1751,8 @@ const api = {
   streakFreezes: () => (wallet ? wallet.fz : 0),
   useStreakFreeze: () => { if (!wallet || wallet.fz < 1) return false; wallet.fz -= 1; save(); return true; },
   avatar: avatar,
+  role: () => role,
+  setRole: r => setRole(r),
   refresh: () => { if (kitReady) { paintHome(); if (!$k("stkOverlay").hidden) { paintStage(); paintShop(); } } },
   isOpen: () => { const o = $k("stkOverlay"); return !!o && !o.hidden; }
 };

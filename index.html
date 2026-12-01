@@ -2713,12 +2713,12 @@ function backPayCredits() {
   return n;
 }
 
-// Students who used the station built into this app before the kit keep their credits and paramedic gear.
-// The kit is paramedic only, so theatre gear (and the korowai, at the 500 it cost here) is refunded.
+// Students who used the station built into this app before the kit keep their credits, gear, both outfits and their course.
+// The korowai has left the shop, so it's refunded at the 500 it cost here.
 const ST_APP_ID = "pathology";
 const ST_KIT_KEY = "station." + ST_APP_ID + ".v1";
 const ST_OLD_KEY = "pathSpell.station.v1";
-const ST_OLD_REFUND = {"theatreblue":100,"pinkwalls":150,"sea":300,"starry":400,"rainbowlight":200,"goldlight":250,"disco":350,"pinktable":150,"goldtable":400,"rainbowmon":120,"babymon":150,"manikin":80,"teddy":150,"chicken":100,"fairylights":120,"bunting":100};
+const ST_OLD_REFUND = {};   // gear that's left the shop (empty when nothing has)
 let stMoveNote = "";
 (function moveOldStation() {
   if (load(ST_KIT_KEY)) return;
@@ -2732,16 +2732,21 @@ let stMoveNote = "";
     if (ST_OLD_REFUND[id]) { refund += ST_OLD_REFUND[id]; return; }
     own.push(id);
   });
-  const eq = Object.assign({}, (old.eqs && old.eqs.para) || old.eq || {});
-  if (eq.back === "korowai") delete eq.back;
-  const w = { c: Math.max(0, Math.round(old.c || 0)) + refund + korowai, e: Math.max(0, Math.round(old.e || 0)), own: own, eq: eq, bp: 1, badges: [], fz: 0 };
+  const eqs = {};
+  ["para", "periop"].forEach(r => {
+    const e = Object.assign({}, (old.eqs && old.eqs[r]) || (r === "para" && old.eq) || {});
+    if (e.back === "korowai") delete e.back;
+    if (Object.keys(e).length) eqs[r] = e;
+  });
+  const role = old.role === "periop" || old.role === "para" ? old.role : null;
+  const w = { c: Math.max(0, Math.round(old.c || 0)) + refund + korowai, e: Math.max(0, Math.round(old.e || 0)), own: own, eqs: eqs, eq: eqs[role || "para"] || {}, role: role, bp: 1, badges: [], fz: 0 };
   store(ST_KIT_KEY, JSON.stringify(w));
   const hid = load("pathSpell.stationHidden.v1");
   if (hid !== null && hid !== undefined) store(ST_KIT_KEY + ".hidden", hid);
   const bits = [];
-  if (refund) bits.push(fmtCredits(refund) + " credits back for your theatre gear, as the station is paramedic only now");
-  if (korowai) bits.push(fmtCredits(korowai) + " back for the korowai, which has left the shop");
-  if (bits.length) stMoveNote = "Your station's had an upgrade. You've got " + bits.join(", and ") + ".";
+  if (refund) bits.push(fmtCredits(refund) + " credits back for gear that's left the shop");
+  if (korowai) bits.push(fmtCredits(korowai) + " credits back for the korowai, which has left the shop");
+  if (bits.length) stMoveNote = "Your " + (role === "periop" ? "theatre" : "station") + "'s had an upgrade. You've got " + bits.join(", and ") + ".";
 })();
 
 // Station badges: what earns each one here.
@@ -2763,7 +2768,9 @@ if (ST) {
   ST.init({
     appId: ST_APP_ID,
     title: "Your station",
-    howText: "You earn credits as you practise: 3 for each term spelled first try, 1 with a hint or a second go, and 2 extra when a review is due. " +
+    periopTitle: "Your theatre",
+    roles: true,   // paramedicine and perioperative students both use this app
+    howText: "Paramedic and periop each keep their own outfit, and your credits and gear work in both. You earn credits as you practise: 3 for each term spelled first try, 1 with a hint or a second go, and 2 extra when a review is due. " +
       "There are bonuses for your daily goal (20), streaks (30 to 300 on day 3, 7, 14, 30, 60 and 100), lecture badges (25, 50 and 100 for bronze, silver and gold) and level ups (75). " +
       "The games pay too: 2 for each patient stabilised (3 with no wrong letters), and 1 for each term in Beat the clock, Hot Seat and Flashcards.",
     name: () => userName() || "",
@@ -2817,12 +2824,8 @@ function paintAvatars() {
   if (h) h.innerHTML = stAvatar();
 }
 paintAvatars();
-// The kit has no close event, so watch its screen and refresh the pictures when it closes.
-(function watchStation() {
-  const o = document.getElementById("stkOverlay");
-  if (!o) return;
-  new MutationObserver(() => { if (o.hidden) { paintAvatars(); paintDaily(); } }).observe(o, { attributes: true, attributeFilter: ["hidden"] });
-})();
+// The kit says when the paramedic's look may have changed (bought, worn, course switched, badge, station closed).
+document.addEventListener("stationchange", () => { paintAvatars(); if (ST && !ST.isOpen()) paintDaily(); });
 function openStation() { if (ST) ST.open(); }
 function showStation() { showMenu(); openStation(); }
 function hideStation() { if (ST && ST.isOpen()) ST.close(); }
