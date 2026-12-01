@@ -2386,27 +2386,43 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") hideLevelUp(
 /* ---------- celebration video ---------- */
 // Plays when a student earns a new badge, moves up a level, or reaches the daily goal that keeps their streak going.
 const STORE_CELEB = "pathSpell.celebVid.v1";
-const CELEB_FILE = "celebrate.mp4";
+const CELEB_FILES = ["celebrate.mp4", "celebrate2.mp4"];   // the clips take turns
+const STORE_CELEB_NEXT = "pathSpell.celebNext.v1";
 const celebBox = document.getElementById("celeb");
 const celebVid = document.getElementById("celebVid");
 let celebOn = load(STORE_CELEB) !== "0";
-let celebLoaded = false, celebLoading = false, celebPrimed = false, celebAfter = null, celebReturn = null, celebEndT = null;
-// Load the clip. On the installed GitHub app it's read into memory once, so it plays offline;
+let celebLoaded = false, celebPrimed = false, celebAfter = null, celebReturn = null, celebEndT = null;
+let celebNext = (parseInt(load(STORE_CELEB_NEXT), 10) || 0) % CELEB_FILES.length;
+const celebSrc = {};   // clip -> copy held in memory (installed GitHub app, so it plays offline)
+const celebBad = {};   // clip -> why it couldn't play
+let celebCur = null;   // the clip in the player now
+let celebFailed = "";  // set when no clip can play
+// Start loading the clips. On the installed GitHub app each is read into memory once;
 // everywhere else the video loads the file directly.
-let celebFailed = "";
-function celebDirect() { celebVid.src = CELEB_FILE; try { celebVid.load(); } catch (e) {} celebLoaded = true; celebLoading = false; }
 function loadCeleb(force) {
-  if (celebLoaded || celebLoading || (!celebOn && !force)) return;
+  if (celebLoaded || (!celebOn && !force)) return;
+  celebLoaded = true;
   const viaSw = !!(navigator.serviceWorker && navigator.serviceWorker.controller) && !!window.fetch;
-  if (!viaSw) { celebDirect(); return; }
-  celebLoading = true;
-  try {
-    fetch(CELEB_FILE).then(r => r.ok ? r.blob() : null).then(bl => {
-      if (celebLoaded) return;
-      if (bl && bl.size > 1000) { celebVid.src = URL.createObjectURL(bl); celebLoaded = true; celebLoading = false; }
-      else celebDirect();
-    }).catch(() => { if (!celebLoaded) celebDirect(); });
-  } catch (e) { celebDirect(); }
+  if (viaSw) CELEB_FILES.forEach(f => {
+    try {
+      fetch(f).then(r => r.ok ? r.blob() : null).then(bl => { if (bl && bl.size > 1000) celebSrc[f] = URL.createObjectURL(bl); }).catch(() => {});
+    } catch (e) {}
+  });
+  celebSet(celebPick());
+}
+// whose turn it is, skipping a clip that couldn't play
+function celebPick() {
+  for (let k = 0; k < CELEB_FILES.length; k++) {
+    const f = CELEB_FILES[(celebNext + k) % CELEB_FILES.length];
+    if (!celebBad[f]) return f;
+  }
+  return null;
+}
+function celebSet(f) {
+  if (!f || (celebCur === f && celebVid.src)) return;
+  celebCur = f;
+  celebVid.src = celebSrc[f] || f;
+  try { celebVid.load(); } catch (e) {}
 }
 setTimeout(loadCeleb, 1500);
 // Phones only allow sound from a video that has been started by a tap, so the first tap quietly starts and stops it.
@@ -2422,10 +2438,14 @@ function primeCeleb() {
 }
 document.addEventListener("pointerdown", primeCeleb, true);
 document.addEventListener("keydown", primeCeleb, true);
-function celebReady(force) { return (celebOn || force) && !celebFailed; }
+function celebReady(force) { return (celebOn || force) && !!celebPick(); }
 function playCeleb(title, sub, after, force) {
   if (!celebReady(force)) { if (after) after(); return false; }
-  if (!celebLoaded) celebDirect();   // still loading in the background: use the file straight away
+  if (!celebLoaded) loadCeleb(true);
+  const clip = celebPick();
+  celebSet(clip);
+  celebNext = (CELEB_FILES.indexOf(clip) + 1) % CELEB_FILES.length;   // the other one next time
+  store(STORE_CELEB_NEXT, String(celebNext));
   celebVid.hidden = false;
   celebAfter = after || null;
   document.getElementById("celebTitle").textContent = title;
@@ -2474,6 +2494,7 @@ function closeCeleb() {
   if (celebBox.hidden) return;
   try { celebVid.pause(); } catch (e) {}
   celebBox.hidden = true;
+  celebSet(celebPick());   // get the next clip ready
   const after = celebAfter; celebAfter = null;
   if (after) after();
   else if (celebReturn && celebReturn.focus) celebReturn.focus();
@@ -2489,23 +2510,36 @@ function celebNoVideo() {
 }
 function paintCelebStatus() {
   const el = document.getElementById("celebStatus");
-  if (el) { el.textContent = celebFailed ? "The video couldn't load on this device (" + celebFailed + "). You'll still get the celebration message." : ""; el.hidden = !celebFailed; }
+  if (!el) return;
+  const bad = Object.keys(celebBad);
+  el.textContent = celebFailed ? "The celebration videos couldn't load on this device (" + celebFailed + "). You'll still get the celebration message."
+    : bad.length ? "One celebration video couldn't load (" + bad.map(f => f + ": " + celebBad[f]).join("; ") + "), so the other one plays each time." : "";
+  el.hidden = !el.textContent;
 }
+function playNow() { const p = celebVid.play(); if (p && p.catch) p.catch(() => celebNoVideo()); }
 celebVid.addEventListener("error", () => {
-  const blobSrc = celebVid.src.startsWith("blob:");
-  if (blobSrc) { celebDirect(); if (!celebBox.hidden) { const p = celebVid.play(); if (p && p.catch) p.catch(() => celebNoVideo()); } return; }
+  const f = celebCur;
+  if (!f) return;
+  if (celebVid.src.startsWith("blob:")) {   // the copy in memory failed: try the file itself
+    delete celebSrc[f]; celebCur = null; celebSet(f);
+    if (!celebBox.hidden) playNow();
+    return;
+  }
   const code = celebVid.error ? celebVid.error.code : 0;
-  celebFailed = code === 4 ? "file missing or not supported" : code === 2 ? "network problem" : "error " + code;
+  celebBad[f] = code === 4 ? "file missing or not supported" : code === 2 ? "network problem" : "error " + code;
+  const other = celebPick();
+  celebFailed = other ? "" : celebBad[f];
   paintCelebStatus();
-  celebNoVideo();
+  if (other) { celebSet(other); if (!celebBox.hidden) playNow(); }
+  else celebNoVideo();
 });
-celebVid.addEventListener("loadeddata", () => { if (celebFailed) { celebFailed = ""; paintCelebStatus(); } });
+celebVid.addEventListener("loadeddata", () => { if (celebCur && celebBad[celebCur]) { delete celebBad[celebCur]; celebFailed = ""; paintCelebStatus(); } });
 document.getElementById("celebDone").addEventListener("click", closeCeleb);
 document.getElementById("celebSound").addEventListener("click", () => {
   celebVid.muted = false;
   document.getElementById("celebSound").hidden = true;
   fitCeleb();
-  if (celebVid.ended || celebVid.currentTime > 2.2) { try { celebVid.currentTime = 0; } catch (e) {} }
+  if (celebVid.ended || celebVid.currentTime > 0.6) { try { celebVid.currentTime = 0; } catch (e) {} }
   const p = celebVid.play(); if (p && p.catch) p.catch(() => {});
   document.getElementById("celebDone").focus();
 });
@@ -3699,7 +3733,7 @@ $("celebOn").addEventListener("change", e => {
   if (celebOn) loadCeleb();
 });
 $("celebTry").addEventListener("click", () => {
-  if (celebFailed) { celebFailed = ""; celebLoaded = false; celebLoading = false; }
+  Object.keys(celebBad).forEach(f => { delete celebBad[f]; }); celebFailed = ""; paintCelebStatus();
   loadCeleb(true);
   closeSheets();
   playCeleb(named("Ka pai!"), "This plays when you earn a badge, level up or reach your daily goal.", null, true);
