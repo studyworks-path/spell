@@ -9,7 +9,8 @@
    Name That Pathology copy: roles: true adds a Paramedicine / Perioperative choice. Each keeps its own outfit and scene,
    credits and gear are shared, and periop gets a theatre in place of the vehicle. Station.role() and Station.setRole(r).
    A "stationchange" event fires on document whenever the paramedic's look may have changed (and when the station closes).
-   Extra items for this app only: a pet walrus and a field hockey stick.
+   Extra items for this app only: a pet walrus, a field hockey stick, and a Facial hair section (the kit's two moustaches
+   move there from Face so they can be worn with face paint) with stubble, beards, goatee, chops and more.
    Tapping the person in the scene fires "stationcharactertap" on document (detail.el is their group) instead of the horn. */
 (function () {
 "use strict";
@@ -455,6 +456,7 @@ function stBird(id) {
 // new slots, placed in the shop order below
 Object.assign(ST_SLOTS, {
   face: { label: "Face", tab: "para" },
+  beard: { label: "Facial hair", tab: "para" },
   ears: { label: "Earrings", tab: "para" },
   teeth: { label: "Smile", tab: "para" },
   badge: { label: "Badges", tab: "para" },
@@ -469,7 +471,7 @@ Object.assign(ST_SLOTS, {
   title: { label: "Your title", tab: "station" },
   freeze: { label: "Streak freeze", tab: "station" }
 });
-["hair", "hat", "eyes", "mask", "face", "ears", "teeth", "top", "legs", "feet", "laces", "neck", "taonga", "badge", "hand", "music", "gloves", "back",
+["hair", "hat", "eyes", "mask", "face", "beard", "ears", "teeth", "top", "legs", "feet", "laces", "neck", "taonga", "badge", "hand", "music", "gloves", "back",
  "vehicle", "livery", "lights", "wheels", "decal", "roof", "glow", "flag", "horn",
  "bg", "sky", "buddy", "bird",
  "ssign", "sdoor", "sboard", "scab", "scoffee", "slounge", "title", "freeze"].forEach(k => {
@@ -496,8 +498,8 @@ ST_ITEMS.push(
   { id: "cheekstripe", slot: "face", name: "Rainbow cheek stripes", price: 60, svg: CHEEKBAND(62, 124, -18) + CHEEKBAND(138, 124, 18) },
   { id: "glitter", slot: "face", name: "Glitter", price: 60, svg: sparkle(58, 106, 6, "#f6c90e") + sparkle(68, 120, 4, "#ff5fa2") + sparkle(52, 122, 3, "#38c6f4") + sparkle(142, 106, 6, "#f6c90e") + sparkle(132, 120, 4, "#ff5fa2") + sparkle(148, 122, 3, "#38c6f4") + sparkle(62, 96, 2.5, "#fff") + sparkle(138, 96, 2.5, "#fff") },
   { id: "zinc", slot: "face", name: "Sunscreen nose", price: 40, svg: '<path d="M91 100 Q100 94 109 100 L113 126 Q100 133 87 126 Z" fill="#fff" opacity=".96"/><path d="M60 118 l12 -2 M128 116 l12 2" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>' },
-  { id: "handlebar", slot: "face", name: "Handlebar moustache", price: 80, svg: '<path transform="translate(0 -5)" d="M100 138 Q86 128 72 134 Q60 139 57 128 Q53 142 70 145 Q86 147 100 142 Q114 147 130 145 Q147 142 143 128 Q140 139 128 134 Q114 128 100 138 Z" fill="#3a2a20"/>' },
-  { id: "walrus", slot: "face", name: "Walrus moustache", price: 80, svg: '<path d="M68 132 Q100 118 132 132 Q140 152 129 160 Q119 148 100 150 Q81 148 71 160 Q60 152 68 132 Z" fill="#6b5a4a"/><path d="M80 138 L78 154 M90 136 L89 150 M110 136 L111 150 M120 138 L122 154" stroke="#4e4134" stroke-width="2" stroke-linecap="round"/>' },
+  { id: "handlebar", slot: "beard", name: "Handlebar moustache", price: 80, svg: '<path transform="translate(0 -5)" d="M100 138 Q86 128 72 134 Q60 139 57 128 Q53 142 70 145 Q86 147 100 142 Q114 147 130 145 Q147 142 143 128 Q140 139 128 134 Q114 128 100 138 Z" fill="#3a2a20"/>' },
+  { id: "walrus", slot: "beard", name: "Walrus moustache", price: 80, svg: '<path d="M68 132 Q100 118 132 132 Q140 152 129 160 Q119 148 100 150 Q81 148 71 160 Q60 152 68 132 Z" fill="#6b5a4a"/><path d="M80 138 L78 154 M90 136 L89 150 M110 136 L111 150 M120 138 L122 154" stroke="#4e4134" stroke-width="2" stroke-linecap="round"/>' },
   /* earrings hang from the lobes at about (30, 140) and (169, 139) */
   { id: "studs", slot: "ears", name: "Silver studs", price: 40, svg: '<circle cx="30" cy="139" r="3.6" fill="url(#stChrome)" stroke="#6f7884" stroke-width="1"/><circle cx="169" cy="138" r="3.6" fill="url(#stChrome)" stroke="#6f7884" stroke-width="1"/>' },
   { id: "diamonds", slot: "ears", name: "Diamond studs", price: 200, svg: () => [[30, 139], [169, 138]].map(([x, y]) => stStar(x, y, 6, "#e8fbff", 4, 0.38, -90) + '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#bff3ff" stroke="#7fd3ff" stroke-width="1"/>').join("") },
@@ -549,7 +551,17 @@ ST_ITEMS.push(
   { id: "badge_all", slot: "badge", name: "Full set", price: 0, badge: true, svg: badgePin("url(#stGold)", "#a87a0a", '<path d="M-6 0 L-1.5 5 L7 -5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>') },
   /* buddies */
   { id: "tuatara", slot: "buddy", name: "Tuatara", price: 250 },
-  { id: "walrus", slot: "buddy", name: "Pet walrus", price: 350 },
+  { id: "petwalrus", slot: "buddy", name: "Pet walrus", price: 350 },
+  { id: "stubble", slot: "beard", name: "Stubble", price: 40, svg: '<path d="M36 122 Q34 165 62 188 Q82 204 101 204 Q122 204 140 188 Q168 165 165 122 Q150 136 132 134 Q116 128 101 131 Q86 128 70 134 Q52 136 36 122 Z M66 147 Q101 128 136 147 Q101 166 66 147 Z" fill="#3b2b22" opacity=".38" fill-rule="evenodd"/>' },
+  { id: "pencil", slot: "beard", name: "Pencil moustache", price: 50, svg: '<path d="M73 137 Q88 129 99 133 M103 133 Q114 129 129 137" stroke="#2b1d15" stroke-width="3" fill="none" stroke-linecap="round"/>' },
+  { id: "soulpatch", slot: "beard", name: "Soul patch", price: 40, svg: '<path d="M94 160 Q101 157 108 160 L104 175 Q101 178 98 175 Z" fill="#3a2a20"/>' },
+  { id: "goatee", slot: "beard", name: "Goatee", price: 70, svg: '<path d="M70 137 Q101 124 132 137 Q118 133 101 136 Q84 133 70 137 Z" fill="#3a2a20"/><path d="M70 139 Q64 154 80 164 M132 139 Q138 154 122 164" stroke="#3a2a20" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M80 162 Q101 156 122 162 Q124 192 101 204 Q78 192 80 162 Z" fill="#3a2a20"/>' },
+  { id: "horseshoe", slot: "beard", name: "Horseshoe moustache", price: 80, svg: '<path d="M64 136 Q101 120 138 136 L140 176 Q140 182 134 182 L130 182 Q128 150 120 142 Q101 137 82 142 Q74 150 72 182 L68 182 Q62 182 62 176 Z" fill="#2f2219"/>' },
+  { id: "chops", slot: "beard", name: "Mutton chops", price: 90, svg: '<path d="M28 96 Q26 142 50 164 Q64 172 72 152 Q74 140 90 134 Q98 132 101 134 L101 129 Q86 125 68 132 Q56 136 46 122 Q40 108 40 96 Z" fill="#4a3324"/><path transform="translate(202 0) scale(-1 1)" d="M28 96 Q26 142 50 164 Q64 172 72 152 Q74 140 90 134 Q98 132 101 134 L101 129 Q86 125 68 132 Q56 136 46 122 Q40 108 40 96 Z" fill="#4a3324"/>' },
+  { id: "fullbeard", slot: "beard", name: "Full beard", price: 120, svg: '<path d="M28 108 Q24 172 58 198 Q80 216 101 216 Q124 216 146 198 Q178 172 173 108 L163 110 Q160 134 140 136 Q118 126 101 130 Q84 126 62 136 Q42 134 39 110 Z M66 147 Q101 128 136 147 Q101 166 66 147 Z" fill="#5a3b26" fill-rule="evenodd" stroke="#3e2818" stroke-width="1.5"/><path d="M52 170 q4 8 2 16 M66 186 q3 8 0 14 M84 196 q2 8 0 12 M118 196 q-2 8 0 12 M136 186 q-3 8 0 14 M150 170 q-4 8 -2 16 M44 140 q2 8 0 14 M158 140 q-2 8 0 14" stroke="#3e2818" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+  { id: "gingerbeard", slot: "beard", name: "Ginger beard", price: 120, svg: '<path d="M28 108 Q24 172 58 198 Q80 216 101 216 Q124 216 146 198 Q178 172 173 108 L163 110 Q160 134 140 136 Q118 126 101 130 Q84 126 62 136 Q42 134 39 110 Z M66 147 Q101 128 136 147 Q101 166 66 147 Z" fill="#c4622d" fill-rule="evenodd" stroke="#93451c" stroke-width="1.5"/><path d="M52 170 q4 8 2 16 M66 186 q3 8 0 14 M84 196 q2 8 0 12 M118 196 q-2 8 0 12 M136 186 q-3 8 0 14 M150 170 q-4 8 -2 16 M44 140 q2 8 0 14 M158 140 q-2 8 0 14" stroke="#93451c" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+  { id: "viking", slot: "beard", name: "Viking braids", price: 180, svg: '<path d="M28 108 Q24 172 58 198 Q80 216 101 216 Q124 216 146 198 Q178 172 173 108 L163 110 Q160 134 140 136 Q118 126 101 130 Q84 126 62 136 Q42 134 39 110 Z M66 147 Q101 128 136 147 Q101 166 66 147 Z" fill="#b5652a" fill-rule="evenodd" stroke="#7a3f17" stroke-width="1.5"/><path d="M52 170 q4 8 2 16 M66 186 q3 8 0 14 M84 196 q2 8 0 12 M118 196 q-2 8 0 12 M136 186 q-3 8 0 14 M150 170 q-4 8 -2 16 M44 140 q2 8 0 14 M158 140 q-2 8 0 14" stroke="#7a3f17" stroke-width="1.6" fill="none" stroke-linecap="round"/><ellipse cx="86" cy="212" rx="6" ry="5.5" fill="#b5652a" stroke="#7a3f17" stroke-width="1.2"/><ellipse cx="86" cy="221" rx="6" ry="5.5" fill="#b5652a" stroke="#7a3f17" stroke-width="1.2"/><ellipse cx="86" cy="230" rx="6" ry="5.5" fill="#b5652a" stroke="#7a3f17" stroke-width="1.2"/><ellipse cx="86" cy="239" rx="6" ry="5.5" fill="#b5652a" stroke="#7a3f17" stroke-width="1.2"/><ellipse cx="86" cy="248" rx="6" ry="5.5" fill="#b5652a" stroke="#7a3f17" stroke-width="1.2"/><rect x="79.5" y="254" width="13" height="5" rx="2" fill="#e8b923" stroke="#a87e10" stroke-width="1"/><path d="M82 260 l-2 8 M86 260 v9 M90 260 l2 8" stroke="#b5652a" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="116" cy="212" rx="6" ry="5.5" fill="#b5652a" stroke="#7a3f17" stroke-width="1.2"/><ellipse cx="116" cy="221" rx="6" ry="5.5" fill="#b5652a" stroke="#7a3f17" stroke-width="1.2"/><ellipse cx="116" cy="230" rx="6" ry="5.5" fill="#b5652a" stroke="#7a3f17" stroke-width="1.2"/><ellipse cx="116" cy="239" rx="6" ry="5.5" fill="#b5652a" stroke="#7a3f17" stroke-width="1.2"/><ellipse cx="116" cy="248" rx="6" ry="5.5" fill="#b5652a" stroke="#7a3f17" stroke-width="1.2"/><rect x="109.5" y="254" width="13" height="5" rx="2" fill="#e8b923" stroke="#a87e10" stroke-width="1"/><path d="M112 260 l-2 8 M116 260 v9 M120 260 l2 8" stroke="#b5652a" stroke-width="2.4" stroke-linecap="round"/>', crop: "6 70 190 200" },
+  { id: "santa", slot: "beard", name: "Santa beard", price: 150, svg: '<path d="M28 108 Q24 172 58 198 Q80 216 101 216 Q124 216 146 198 Q178 172 173 108 L163 110 Q160 134 140 136 Q118 126 101 130 Q84 126 62 136 Q42 134 39 110 Z M66 147 Q101 128 136 147 Q101 166 66 147 Z" fill="#f7f5f0" fill-rule="evenodd"/><circle cx="38" cy="118" r="14" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="34" cy="140" r="16" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="40" cy="163" r="17" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="52" cy="183" r="18" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="68" cy="200" r="18" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="85" cy="210" r="18" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="101" cy="214" r="19" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="117" cy="210" r="18" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="134" cy="200" r="18" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="150" cy="183" r="18" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="162" cy="163" r="17" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="168" cy="140" r="16" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="164" cy="118" r="14" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="76" cy="222" r="16" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="101" cy="228" r="17" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="126" cy="222" r="16" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="88" cy="238" r="14" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="114" cy="238" r="14" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><circle cx="101" cy="246" r="12" fill="#f7f5f0" stroke="#d8d4cc" stroke-width="1"/><path d="M66 147 Q101 128 136 147 Q101 166 66 147 Z" fill="none" stroke="#e4e0d8" stroke-width="1"/><path d="M101 134 Q84 126 66 134 Q54 140 50 132 Q50 146 66 146 Q86 146 101 139 Q116 146 136 146 Q152 146 152 132 Q148 140 136 134 Q118 126 101 134 Z" fill="#ffffff" stroke="#d8d4cc" stroke-width="1.2"/>', crop: "6 70 190 190" },
   { id: "hockey", slot: "hand", name: "Hockey stick", price: 150, svg: '<g transform="rotate(-14 167 306)"><rect x="162" y="268" width="10" height="52" rx="4" fill="#26262e"/><path d="M162 276 L172 282 M162 286 L172 292 M162 296 L172 302 M162 306 L172 312" stroke="#4a4a56" stroke-width="2"/><rect x="163" y="318" width="8" height="104" fill="#1f6fd1"/><path d="M163 330 H171 M163 384 H171" stroke="#ffd23f" stroke-width="3"/><path d="M163 420 V440 Q163 452 152 452 Q145 452 145 446 L137 446 Q137 462 153 462 Q171 462 171 440 V420 Z" fill="#1f6fd1" stroke="#16509a" stroke-width="1.5"/><path d="M140 452 Q146 458 154 458" stroke="#ffd23f" stroke-width="2" fill="none"/></g>', behind: false },
   { id: "bird_weka", slot: "bird", name: "Weka", price: 120, box: GROUND_BOX, art: '<g transform="translate(318 221) scale(.78) translate(-318 -221)"><ellipse cx="318" cy="221" rx="14" ry="3" fill="rgba(0,0,0,.18)"/><path d="M314 206 L312 221 M323 206 L325 221 M307 221 h8 M322 221 h8" stroke="#8a5a3a" stroke-width="2.6" stroke-linecap="round"/><path d="M304 196 Q294 186 298 178 Q306 184 310 192 Z" fill="#5e3f22"/><ellipse cx="316" cy="198" rx="15" ry="11" fill="#7a5532"/><path d="M306 194 q4 -3 8 0 M314 200 q4 -3 8 0 M308 204 q4 -3 8 0" stroke="#5e3f22" stroke-width="1.6" fill="none"/><circle cx="329" cy="186" r="7.5" fill="#7a5532"/><path d="M335 185 L345 188 L335 190 Z" fill="#8a7a6a"/><circle cx="331" cy="184" r="1.8" fill="#c8253a"/></g>' }
 );
@@ -790,7 +802,7 @@ function stAmbMore(eq, where) {
 
 /* tuatara buddy */
 function stBuddyMore(id) {
-  if (id === "walrus") return '<g transform="translate(118 184)"><path d="M58 34 Q70 30 72 22 Q66 26 60 26 Z" fill="#8a5a3c"/><path d="M10 38 Q4 14 24 6 Q46 -2 60 14 Q70 26 64 38 Z" fill="#a8714c"/><path d="M14 36 Q12 22 24 16" stroke="#93613f" stroke-width="2" fill="none"/><path d="M18 38 Q12 30 4 36 Q10 40 18 40 Z" fill="#8a5a3c"/><path d="M46 38 Q52 30 58 36 Q54 40 46 40 Z" fill="#8a5a3c"/><circle cx="22" cy="6" r="13" fill="#b27a53"/><circle cx="17" cy="1" r="2" fill="#1f1a17"/><circle cx="27" cy="1" r="2" fill="#1f1a17"/><circle cx="17.6" cy="0.4" r="0.7" fill="#fff"/><circle cx="27.6" cy="0.4" r="0.7" fill="#fff"/><ellipse cx="18" cy="10" rx="6" ry="5" fill="#d9a77e"/><ellipse cx="26" cy="10" rx="6" ry="5" fill="#d9a77e"/><ellipse cx="22" cy="6" rx="2.6" ry="1.8" fill="#3a2a22"/><path d="M18 13 Q17 22 19 28 Q21 22 20.5 13 Z M26 13 Q27 22 25 28 Q23 22 23.5 13 Z" fill="#fbf7ec" stroke="#d9d2c0" stroke-width=".8"/><path d="M13 9 L5 7 M13 11 L5 12 M31 9 L39 7 M31 11 L39 12" stroke="#5a3f2e" stroke-width="1" stroke-linecap="round"/></g>';
+  if (id === "petwalrus") return '<g transform="translate(118 184)"><path d="M58 34 Q70 30 72 22 Q66 26 60 26 Z" fill="#8a5a3c"/><path d="M10 38 Q4 14 24 6 Q46 -2 60 14 Q70 26 64 38 Z" fill="#a8714c"/><path d="M14 36 Q12 22 24 16" stroke="#93613f" stroke-width="2" fill="none"/><path d="M18 38 Q12 30 4 36 Q10 40 18 40 Z" fill="#8a5a3c"/><path d="M46 38 Q52 30 58 36 Q54 40 46 40 Z" fill="#8a5a3c"/><circle cx="22" cy="6" r="13" fill="#b27a53"/><circle cx="17" cy="1" r="2" fill="#1f1a17"/><circle cx="27" cy="1" r="2" fill="#1f1a17"/><circle cx="17.6" cy="0.4" r="0.7" fill="#fff"/><circle cx="27.6" cy="0.4" r="0.7" fill="#fff"/><ellipse cx="18" cy="10" rx="6" ry="5" fill="#d9a77e"/><ellipse cx="26" cy="10" rx="6" ry="5" fill="#d9a77e"/><ellipse cx="22" cy="6" rx="2.6" ry="1.8" fill="#3a2a22"/><path d="M18 13 Q17 22 19 28 Q21 22 20.5 13 Z M26 13 Q27 22 25 28 Q23 22 23.5 13 Z" fill="#fbf7ec" stroke="#d9d2c0" stroke-width=".8"/><path d="M13 9 L5 7 M13 11 L5 12 M31 9 L39 7 M31 11 L39 12" stroke="#5a3f2e" stroke-width="1" stroke-linecap="round"/></g>';
   if (id !== "tuatara") return "";
   return '<g transform="translate(124 196)"><path d="M6 22 Q-8 26 -2 14" stroke="#5f6e4a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="18" rx="24" ry="9" fill="#6f7d55"/><path d="M12 10 L16 4 L20 10 L24 3 L28 10 L32 3 L36 10 L40 4 L44 10" fill="#d8c27a"/><path d="M14 24 L10 30 M26 26 L24 32 M38 26 L40 32 M48 22 L52 28" stroke="#5f6e4a" stroke-width="4" stroke-linecap="round"/><ellipse cx="58" cy="14" rx="11" ry="7" fill="#6f7d55"/><circle cx="62" cy="11" r="2.4" fill="#111"/><path d="M64 17 Q67 17 69 15" stroke="#3e4a30" stroke-width="1.5" fill="none"/><g fill="#8e9a6c"><circle cx="24" cy="18" r="1.6"/><circle cx="34" cy="20" r="1.6"/><circle cx="42" cy="16" r="1.6"/></g></g>';
 }
@@ -1024,7 +1036,7 @@ function stChar(eq) {
   s += '<circle cx="33" cy="305" r="14" fill="' + handCol + '"/><circle cx="167" cy="305" r="14" fill="' + handCol + '"/>';
   s += glove ? '<path d="M24 292 L42 292 M158 292 L176 292" stroke="' + glove + '" stroke-width="7" stroke-linecap="round"/>' : '<path d="M160 300 q6 -4 12 0 M26 300 q6 -4 12 0" stroke="' + SKIN_D + '" stroke-width="2" fill="none"/>';
   s += '<use href="#stHead" x="15" y="0"/>';
-  s += stItemSvg(eq.face) + stItemSvg(eq.teeth) + stItemSvg(eq.ears);
+  s += stItemSvg(eq.face) + stItemSvg(eq.beard) + stItemSvg(eq.teeth) + stItemSvg(eq.ears);
   s += stItemSvg(eq.hair);
   s += stItemSvg(eq.mask);
   s += stItemSvg(eq.eyes);
@@ -1377,7 +1389,7 @@ const KIT_ROLE_CSS =
 const KIT_CROP = {
   hair: "-14 -72 228 300", hat: "-12 -78 224 196", eyes: "22 34 156 104", mask: "22 70 156 130", top: "12 176 176 160", legs: "24 300 152 148",
   feet: "26 384 148 60", laces: "26 384 148 60", neck: "34 180 132 136", taonga: "44 192 112 112", music: "-10 160 230 230",
-  hand: "56 150 182 290", gloves: "-4 248 208 100", back: "-36 140 272 310", face: "30 64 140 110", ears: "4 110 58 58", teeth: "70 112 64 64", badge: "96 214 68 68"
+  hand: "56 150 182 290", gloves: "-4 248 208 100", back: "-36 140 272 310", face: "30 64 140 110", beard: "22 76 158 140", ears: "4 110 58 58", teeth: "70 112 64 64", badge: "96 214 68 68"
 };
 const KIT_AMB_BOX = "156 12 248 216";
 
@@ -1420,6 +1432,7 @@ function fixEq(eq, r) {
   const d = r === "periop" ? ST_DEFAULT_PERIOP : ST_DEFAULT;
   const e = Object.assign({}, d, eq || {});
   e.role = r;
+  if (e.face && ST_BY_ID[e.face] && ST_BY_ID[e.face].slot === "beard") { if (!e.beard) e.beard = e.face; e.face = null; }
   Object.keys(e).forEach(slot => {
     if (slot === "role") return;
     const it = e[slot] && ST_BY_ID[e[slot]];
