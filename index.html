@@ -1033,6 +1033,11 @@ body.no-aloud .say-btn { display: none !important; }
 #stationSlot:empty { display: none; }
 /* the student's paramedic, drawn by the station kit, in place of a photo */
 .host-face { overflow: hidden; }
+.host-btn { padding: 0; margin: 0; cursor: pointer; font: inherit; flex: none; -webkit-tap-highlight-color: transparent; }
+.host-btn:focus-visible { outline: 3px solid var(--haem); outline-offset: 2px; }
+.host-btn.talk { animation: hostHop 700ms ease-in-out infinite; }
+@keyframes hostHop { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-6px) rotate(-5deg); } 60% { transform: translateY(0) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .host-btn.talk { animation: none; } }
 .host-face svg, .kp-av svg, .sc-av svg { width: 100%; height: 100%; display: block; }
 .kp-av { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #ffffff; border: 3px solid #ffffff; box-sizing: border-box; }
 .kapai .kp-art.photo .kp-av { position: absolute; left: 0; bottom: 0; height: auto; aspect-ratio: 1; box-shadow: 0 3px 8px rgba(0,0,0,0.25); animation: popUp 600ms cubic-bezier(.2,.9,.3,1.3) 80ms both; }
@@ -1068,7 +1073,7 @@ body.no-aloud .say-btn { display: none !important; }
   <section class="menu home" id="menu">
     <div class="hero-card" id="heroCard">
       <div class="hero-top">
-        <span class="host-face" id="hostFace" role="img" aria-label="Your paramedic"></span>
+        <button type="button" class="host-face host-btn" id="hostFace" aria-label="Your paramedic. Tap to hear a message."></button>
         <div class="bubble">
           <p class="greet-main" id="greetMain">Kia ora! Nau mai, haere mai.</p>
           <p class="greet-sub" id="greetSub">Welcome. Happy studying.</p>
@@ -1453,6 +1458,7 @@ body.no-aloud .say-btn { display: none !important; }
 </main>
 
 <audio id="lobbyMusic" src="lobby.mp3" loop preload="auto"></audio>
+<audio id="hostSay" src="happy.mp3" preload="auto"></audio>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sheet-wrap" id="helpSheet" hidden>
   <div class="sheet help-sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
@@ -2667,6 +2673,27 @@ function startMusic() {
   try { const p = music.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
 }
 function stopMusic() { try { music.pause(); } catch (e) {} }
+
+// Tap the paramedic on the home screen to hear "Happy studying". The lobby music dips while it plays.
+(function hostSays() {
+  const btn = document.getElementById("hostFace");
+  const say = document.getElementById("hostSay");
+  if (!btn || !say) return;
+  const done = () => {
+    btn.classList.remove("talk");
+    try { music.volume = MUSIC_VOL; } catch (e) {}
+  };
+  btn.addEventListener("click", () => {
+    try { say.currentTime = 0; } catch (e) {}
+    try { if (!music.paused) music.volume = MUSIC_VOL * 0.25; } catch (e) {}
+    btn.classList.add("talk");
+    const p = say.play();
+    if (p && p.catch) p.catch(done);
+  });
+  say.addEventListener("ended", done);
+  say.addEventListener("pause", done);
+  say.addEventListener("error", done);
+})();
 function paintMusicBtn() {
   musicBtn.setAttribute("aria-pressed", musicOn ? "true" : "false");
   musicBtn.setAttribute("aria-label", musicOn ? "Music on" : "Music off");

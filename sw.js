@@ -1,7 +1,7 @@
 // Saves the app on the device so it opens without internet.
 // Bump VERSION whenever any file changes so phones pick up the new copy.
-const VERSION = "name-that-path-v39";
-const CORE = ["./", "./index.html", "./lobby.mp3", "./celebrate.mp4", "./celebrate2.mp4", "./station-kit.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable-512.png"];
+const VERSION = "name-that-path-v40";
+const CORE = ["./", "./index.html", "./lobby.mp3", "./happy.mp3", "./celebrate.mp4", "./celebrate2.mp4", "./station-kit.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
