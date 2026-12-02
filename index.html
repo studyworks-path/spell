@@ -1037,7 +1037,9 @@ body.no-aloud .say-btn { display: none !important; }
 .host-btn:focus-visible { outline: 3px solid var(--haem); outline-offset: 2px; }
 .host-btn.talk { animation: hostHop 700ms ease-in-out infinite; }
 @keyframes hostHop { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-6px) rotate(-5deg); } 60% { transform: translateY(0) rotate(4deg); } }
-@media (prefers-reduced-motion: reduce) { .host-btn.talk { animation: none; } }
+#stkStage .st-bob { cursor: pointer; }
+#stkStage .st-bob.talk { animation: hostHop 700ms ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) { .host-btn.talk, #stkStage .st-bob.talk { animation: none; } }
 .host-face svg, .kp-av svg, .sc-av svg { width: 100%; height: 100%; display: block; }
 .kp-av { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #ffffff; border: 3px solid #ffffff; box-sizing: border-box; }
 .kapai .kp-art.photo .kp-av { position: absolute; left: 0; bottom: 0; height: auto; aspect-ratio: 1; box-shadow: 0 3px 8px rgba(0,0,0,0.25); animation: popUp 600ms cubic-bezier(.2,.9,.3,1.3) 80ms both; }
@@ -2674,22 +2676,28 @@ function startMusic() {
 }
 function stopMusic() { try { music.pause(); } catch (e) {} }
 
-// Tap the paramedic on the home screen to hear "Happy studying". The lobby music dips while it plays.
+// Tap the paramedic (on the home screen, or in the station or theatre) to hear "Happy studying".
+// The lobby music dips while it plays, and whoever was tapped does a little hop.
 (function hostSays() {
-  const btn = document.getElementById("hostFace");
   const say = document.getElementById("hostSay");
-  if (!btn || !say) return;
+  if (!say) return;
+  let hopping = null;
   const done = () => {
-    btn.classList.remove("talk");
+    if (hopping) { hopping.classList.remove("talk"); hopping = null; }
     try { music.volume = MUSIC_VOL; } catch (e) {}
   };
-  btn.addEventListener("click", () => {
+  function sayHappy(el) {
+    if (hopping && hopping !== el) hopping.classList.remove("talk");
     try { say.currentTime = 0; } catch (e) {}
     try { if (!music.paused) music.volume = MUSIC_VOL * 0.25; } catch (e) {}
-    btn.classList.add("talk");
+    hopping = el || null;
+    if (hopping) hopping.classList.add("talk");
     const p = say.play();
     if (p && p.catch) p.catch(done);
-  });
+  }
+  const btn = document.getElementById("hostFace");
+  if (btn) btn.addEventListener("click", () => sayHappy(btn));
+  document.addEventListener("stationcharactertap", e => sayHappy(e.detail && e.detail.el));
   say.addEventListener("ended", done);
   say.addEventListener("pause", done);
   say.addEventListener("error", done);
