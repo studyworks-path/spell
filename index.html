@@ -423,9 +423,13 @@ h2 { margin: 0; font-family: var(--font-display); font-size: 1.5rem; }
 .rank-levels li.locked .lv-art svg { filter: var(--sil); }
 .lv-art { width: 32px; height: 32px; flex: none; }
 .celeb {
-  position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: 14px;
+  position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: 14px 14px 70px;
   background: radial-gradient(circle at 50% 30%, #4a2c82 0%, #1d1238 70%);
 }
+/* during a celebration, station pop-ups (credits earned) show along the bottom, clear of the heading */
+body.celeb-open .stk-toast { top: auto; bottom: 10px; left: 12px; right: 12px; max-width: none; margin: 0 auto; width: fit-content; max-width: calc(100% - 24px); text-align: center; padding: 9px 14px; font-size: 0.85rem; transform: translateY(12px); }
+body.celeb-open .stk-toast.show { transform: translateY(0); }
+body.celeb-open .stk-pop { display: none; }   /* the credits note at the bottom says the same thing */
 .celeb[hidden] { display: none; }
 .celeb video[hidden] { display: none; }
 .celeb-box {
@@ -2462,6 +2466,7 @@ function playCeleb(title, sub, after, force) {
   soundBtn.hidden = true;
   celebReturn = document.activeElement;
   celebBox.hidden = false;
+  document.body.classList.add("celeb-open");
   fitCeleb();
   document.getElementById("celebDone").focus();
   clearTimeout(celebEndT);
@@ -2484,7 +2489,7 @@ function playCeleb(title, sub, after, force) {
 // Makes the video as big as the space left after the words and button, so everything fits on small phones.
 function fitCeleb() {
   if (celebBox.hidden) return;
-  const pad = 28, vh = window.innerHeight, vw = window.innerWidth;
+  const pad = 84, vh = window.innerHeight, vw = window.innerWidth;   // 14 top + 70 bottom (room for pop-ups)
   if (window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches) {
     celebVid.style.height = Math.max(120, vh - pad) + "px";
     return;
@@ -2492,7 +2497,7 @@ function fitCeleb() {
   const box = celebBox.querySelector(".celeb-box");
   celebVid.style.height = "0px";
   const rest = box.offsetHeight;   // offsetHeight ignores the pop-in animation's scaling
-  const maxByWidth = (Math.min(420, vw - pad) - 6) * 954 / 536;
+  const maxByWidth = (Math.min(420, vw - 28) - 6) * 954 / 536;
   const h = Math.max(140, Math.min(vh - pad - rest, vh * 0.66, maxByWidth));
   celebVid.style.height = Math.round(h) + "px";
 }
@@ -2502,6 +2507,7 @@ function closeCeleb() {
   if (celebBox.hidden) return;
   try { celebVid.pause(); } catch (e) {}
   celebBox.hidden = true;
+  document.body.classList.remove("celeb-open");
   celebSet(celebPick());   // get the next clip ready
   const after = celebAfter; celebAfter = null;
   if (after) after();

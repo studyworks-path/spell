@@ -1,6 +1,6 @@
 // Saves the app on the device so it opens without internet.
 // Bump VERSION whenever any file changes so phones pick up the new copy.
-const VERSION = "name-that-path-v50";
+const VERSION = "name-that-path-v51";
 const CORE = ["./", "./index.html", "./lobby.mp3", "./happy.mp3", "./celebrate.mp4", "./celebrate2.mp4", "./celebrate3.mp4", "./celebrate4.mp4", "./station-kit.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
