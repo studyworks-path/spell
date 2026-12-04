@@ -2392,7 +2392,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") hideLevelUp(
 /* ---------- celebration video ---------- */
 // Plays when a student earns a new badge, moves up a level, or reaches the daily goal that keeps their streak going.
 const STORE_CELEB = "pathSpell.celebVid.v1";
-const CELEB_FILES = ["celebrate.mp4", "celebrate2.mp4"];   // the clips take turns
+// The clips take turns in this order, so a pool clip always follows one of the others:
+// door, pool jump, Shayla by the ambulance, Joey thrown in the pool.
+const CELEB_FILES = ["celebrate.mp4", "celebrate3.mp4", "celebrate2.mp4", "celebrate4.mp4"];
 const STORE_CELEB_NEXT = "pathSpell.celebNext.v1";
 const celebBox = document.getElementById("celeb");
 const celebVid = document.getElementById("celebVid");
@@ -2476,7 +2478,7 @@ function playCeleb(title, sub, after, force) {
     if (q && q.catch) q.catch(() => celebNoVideo());
   });
   // safety net in case the video stalls
-  celebEndT = setTimeout(closeCeleb, 9000);
+  celebEndT = setTimeout(closeCeleb, 14000);
   return true;
 }
 // Makes the video as big as the space left after the words and button, so everything fits on small phones.
