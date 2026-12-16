@@ -1216,7 +1216,6 @@ body.no-aloud .say-btn { display: none !important; }
       <p class="say-note" id="meetSay" hidden></p>
       <p class="parts" id="meetParts" hidden></p>
       <p class="means" id="meetMeans" hidden></p>
-      <button type="button" class="say-btn" id="sayMeet" aria-label="Hear the term"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Hear it</span></button>
       <p class="small-note">Read it, say it out loud, then tap Got it. You'll spell it in a few cards.</p>
     </div>
     <div class="slots" id="slots" role="group" aria-label="Answer, one box per letter"></div>
@@ -1229,7 +1228,7 @@ body.no-aloud .say-btn { display: none !important; }
     <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
     <p class="step-note" id="stepNote" hidden></p>
     <p class="answer-note" id="answerNote" hidden></p>
-    <div class="after-row" id="afterRow" hidden><p class="say-note" id="sayNote" hidden></p><p class="parts" id="partsNote"></p><p class="means" id="meansNote" hidden></p><button type="button" class="say-btn" id="sayAns" aria-label="Hear the term"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Hear it</span></button></div>
+    <div class="after-row" id="afterRow" hidden><p class="say-note" id="sayNote" hidden></p><p class="parts" id="partsNote"></p><p class="means" id="meansNote" hidden></p></div>
     <div class="actions">
       <button type="button" class="primary" id="meetBtn" hidden>Got it</button>
       <button type="button" class="primary" id="checkBtn">Check spelling</button>
@@ -1521,7 +1520,7 @@ body.no-aloud .say-btn { display: none !important; }
     </div>
     <div class="sheet-sec">
       <p class="label">Easier reading</p>
-      <p>In Settings you can turn on <b>dyslexia-friendly reading</b>, and choose your own font, background colour and text size. Tap <b>Listen</b> to hear a description, or <b>Hear it</b> to hear a term. You can also group the dashes by word part, see what the parts mean, and add extra time.</p>
+      <p>In Settings you can turn on <b>dyslexia-friendly reading</b>, and choose your own font, background colour and text size. Tap <b>Listen</b> beside a description to hear it read aloud, and <b>Listen</b> beside a term's sound spelling to hear how it's said. You can also group the dashes by word part, see what the parts mean, and add extra time.</p>
     </div>
     <p class="small-note">Your progress is saved on this phone, in this browser. There's no sign-in, and nothing is sent anywhere.</p>
   </div>
@@ -1548,7 +1547,7 @@ body.no-aloud .say-btn { display: none !important; }
     <div class="set-row"><label for="sizeSel">Text size</label><select id="sizeSel"><option value="m">Normal</option><option value="l">Large</option><option value="xl">Larger</option></select></div>
 
     <p class="set-sub">Read aloud</p>
-    <label class="toggle" for="aloudOn"><input type="checkbox" id="aloudOn"> Show Listen and Hear it buttons</label>
+    <label class="toggle" for="aloudOn"><input type="checkbox" id="aloudOn"> Show the Listen button for descriptions</label>
     <div class="set-row"><label for="rateSel">Voice speed</label><select id="rateSel"><option value="n">Normal</option><option value="s">Slower</option></select></div>
     <label class="toggle" for="hlOn"><input type="checkbox" id="hlOn"> Highlight each word as it's read</label>
     <p class="small-note set-explain">Uses your phone's own voice. On iPhone it's silent when the phone is on silent. Word highlighting works on most phones but not all.</p>
@@ -1585,9 +1584,9 @@ body.no-aloud .say-btn { display: none !important; }
 
 <div class="vid-wrap" id="vidWrap" hidden>
   <div class="vid-box" role="dialog" aria-modal="true" aria-labelledby="vidTitle">
-    <div class="vid-head"><p id="vidTitle"></p><button type="button" class="icon-btn" id="vidClose" aria-label="Close the video"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="vid-head"><p id="vidTitle"></p><button type="button" class="icon-btn" id="vidClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div class="vid-frame" id="vidFrame"></div>
-    <div class="vid-foot"><span class="small-note">Tap play, then say it along with the video.</span><a id="vidOut" href="#" target="_blank" rel="noopener">Open in YouTube</a></div>
+    <div class="vid-foot"><span class="small-note">Tap play to hear it, then say it yourself.</span><a id="vidOut" href="#" target="_blank" rel="noopener">Open in YouTube</a></div>
   </div>
 </div>
 
@@ -1711,8 +1710,8 @@ function sayEl(term, el) {
   });
   if (SHORTS[term]) {
     const v = document.createElement("button");
-    v.type = "button"; v.className = "say-vid"; v.setAttribute("aria-label", "Watch how to say " + term);
-    v.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Watch';
+    v.type = "button"; v.className = "say-vid"; v.setAttribute("aria-label", "Listen to how to say " + term);
+    v.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>Listen';
     v.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); openShort(term); });
     el.appendChild(v);
   }
@@ -3278,9 +3277,8 @@ function showMeet() {
   els.okb.hidden = true;
   els.meetTerm.textContent = cur.item.a;
   els.meetSay.hidden = !sayEl(cur.item.a, els.meetSay);
-  const mp = partsOf(cur.item.s);
-  els.meetParts.textContent = mp;
-  els.meetParts.hidden = !mp;
+  els.meetParts.textContent = "";
+  els.meetParts.hidden = true;
   const mm = readSet.mean ? meansOf(cur.item.s) : "";
   els.meetMeans.textContent = mm;
   els.meetMeans.hidden = !mm;
@@ -3588,7 +3586,7 @@ function reveal() {
 
 function finish(status) {
   cur.done = true;
-  const ap = dysOn() ? partsOf(cur.item.s) : "";
+  const ap = "";
   els.partsNote.textContent = ap ? "Parts:  " + ap : "";
   els.partsNote.hidden = !ap;
   const am = readSet.mean ? meansOf(cur.item.s) : "";
@@ -3596,7 +3594,7 @@ function finish(status) {
   els.meansNote.hidden = !am;
   const asay = sayEl(cur.item.a, els.sayNote);
   els.sayNote.hidden = !asay;
-  els.afterRow.hidden = !(asay || ap || am || (canSpeak && readSet.aloud));
+  els.afterRow.hidden = !(asay || ap || am);
   els.okb.hidden = true;
   const slow = !!cur.t0 && performance.now() - cur.t0 > 30000 * extraMul();
   stopT30();
@@ -3926,10 +3924,8 @@ if (canSpeak) {
   try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
   $("sayDesc").addEventListener("click", e => speak(cur && cur.item.d, e.currentTarget, els.definition));
   $("sayKs").addEventListener("click", e => speak(ks.item && ks.item.d, e.currentTarget, ksEl("ksDesc")));
-  $("sayMeet").addEventListener("click", e => speak(cur && cur.item.s, e.currentTarget));
-  $("sayAns").addEventListener("click", e => speak(cur && cur.item.s, e.currentTarget));
 } else {
-  ["sayDesc", "sayKs", "sayMeet", "sayAns"].forEach(id => { $(id).hidden = true; });
+  ["sayDesc", "sayKs"].forEach(id => { $(id).hidden = true; });
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) stopSpeech(); });
 els.appKb.addEventListener("change", () => {
@@ -4613,8 +4609,6 @@ function fcNext() {
   fcEls.front.className = "fc-text" + (termFirst ? " term" : "");
   if (termFirst) setDesc(fcEls.back, item.d); else fcEls.back.textContent = item.a;
   fcEls.back.className = "fc-text" + (termFirst ? "" : " term");
-  const fp = !termFirst && dysOn() ? partsOf(item.s) : "";
-  if (fp) { const sp = document.createElement("span"); sp.className = "parts fc-parts"; sp.textContent = fp; fcEls.back.appendChild(sp); }
   { const sy = document.createElement("span"); sy.className = "say-note"; if (sayEl(item.a, sy)) (termFirst ? fcEls.front : fcEls.back).appendChild(sy); }
   fcEls.lecHint.textContent = lecName(item.lec) + ": " + item.topic;
   fc.busy = false;
