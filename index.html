@@ -1032,6 +1032,9 @@ body.no-aloud .say-btn { display: none !important; }
 .say-vid { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; padding: 3px 10px 3px 8px; border-radius: 999px; border: 1.5px solid var(--haem); background: #fff; color: var(--haem); font: inherit; font-size: 0.82rem; font-weight: 700; vertical-align: middle; cursor: pointer; }
 .say-vid svg { width: 14px; height: 14px; fill: currentColor; }
 .say-vid:active { transform: scale(0.96); }
+.listen-hint { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.listen-hint[hidden] { display: none; }
+.listen-hint svg { width: 16px; height: 16px; fill: currentColor; }
 .vid-wrap { position: fixed; inset: 0; z-index: 9000; background: rgba(20, 16, 40, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
 .vid-wrap[hidden] { display: none; }
 .vid-box { background: #fff; border-radius: 18px; padding: 12px; width: min(100%, 380px); display: flex; flex-direction: column; gap: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.35); }
@@ -1233,6 +1236,7 @@ body.no-aloud .say-btn { display: none !important; }
       <button type="button" class="primary" id="meetBtn" hidden>Got it</button>
       <button type="button" class="primary" id="checkBtn">Check spelling</button>
       <button type="button" id="hintBtn">Give me a letter</button>
+      <button type="button" class="listen-hint" id="listenHint" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v6a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5v-1a7 7 0 0 1 14 0v1h-2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-6a9 9 0 0 0-9-9z"/></svg>Listen</button>
       <button type="button" id="revealBtn">Show answer</button>
       <button type="button" class="primary" id="nextBtn" hidden>Next term</button>
     </div>
@@ -1586,7 +1590,7 @@ body.no-aloud .say-btn { display: none !important; }
   <div class="vid-box" role="dialog" aria-modal="true" aria-labelledby="vidTitle">
     <div class="vid-head"><p id="vidTitle"></p><button type="button" class="icon-btn" id="vidClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
     <div class="vid-frame" id="vidFrame"></div>
-    <div class="vid-foot"><span class="small-note">Tap play to hear it, then say it yourself.</span><a id="vidOut" href="#" target="_blank" rel="noopener">Open in YouTube</a></div>
+    <div class="vid-foot"><span class="small-note" id="vidNote">Tap play to hear it, then say it yourself.</span><a id="vidOut" href="#" target="_blank" rel="noopener">Open in YouTube</a></div>
   </div>
 </div>
 
@@ -1719,18 +1723,21 @@ function sayEl(term, el) {
 }
 // The Short opens paused: YouTube only counts a view when the viewer starts it themselves.
 let vidMusic = false;
-function openShort(term) {
+function openShort(term, asHint) {
   const id = SHORTS[term], wrap = document.getElementById("vidWrap");
   if (!id || !wrap) return;
-  document.getElementById("vidTitle").textContent = term;
-  document.getElementById("vidOut").href = "https://youtube.com/shorts/" + id;
+  document.getElementById("vidTitle").textContent = asHint ? "Listen, then spell it" : term;
+  const out = document.getElementById("vidOut");
+  out.href = "https://youtube.com/shorts/" + id;
+  out.hidden = !!asHint;
   const f = document.createElement("iframe");
   f.src = "https://www.youtube.com/embed/" + id + "?playsinline=1&rel=0";
-  f.title = "How to say " + term;
+  f.title = asHint ? "How to say this term" : "How to say " + term;
   f.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share";
   f.referrerPolicy = "strict-origin-when-cross-origin";
   f.allowFullscreen = true;
   document.getElementById("vidFrame").replaceChildren(f);
+  document.getElementById("vidNote").textContent = asHint ? "Tap play to hear it, then close this and spell it." : "Tap play to hear it, then say it yourself.";
   vidMusic = !music.paused; stopMusic();
   wrap.hidden = false;
   document.getElementById("vidClose").focus();
@@ -3246,6 +3253,7 @@ function showTerm() {
   setFeedback("", "");
   els.checkBtn.hidden = false;
   els.hintBtn.hidden = false;
+  $("listenHint").hidden = !SHORTS[cur.item.a];
   els.revealBtn.hidden = false;
   els.nextBtn.hidden = true;
   updateBar();
@@ -3285,6 +3293,7 @@ function showMeet() {
   els.meetBox.hidden = false;
   els.checkBtn.hidden = true;
   els.hintBtn.hidden = true;
+  $("listenHint").hidden = true;
   els.revealBtn.hidden = true;
   els.meetBtn.hidden = false;
   els.meetBtn.focus({ preventScroll: true });
@@ -3641,6 +3650,7 @@ function finish(status) {
   showFullAnswer();
   els.checkBtn.hidden = true;
   els.hintBtn.hidden = true;
+  $("listenHint").hidden = true;
   els.revealBtn.hidden = true;
   els.nextBtn.hidden = false;
   els.nextBtn.textContent = pos + 1 < order.length ? "Next term" : "See results";
@@ -3751,6 +3761,15 @@ document.addEventListener("keydown", e => {
   if (cur.mode === "meet") meetDone(); else if (cur.done) nextTerm(); else check();
 });
 els.hintBtn.addEventListener("click", hint);
+$("listenHint").addEventListener("click", () => {
+  if (!cur || cur.done || !SHORTS[cur.item.a]) return;
+  if (!cur.listened) {
+    cur.listened = true;
+    cur.hints++;
+    setFeedback("Listening counts as a hint. Replay it as often as you like.", "info");
+  }
+  openShort(cur.item.a, true);
+});
 els.revealBtn.addEventListener("click", reveal);
 els.nextBtn.addEventListener("click", nextTerm);
 els.restartBtn.addEventListener("click", () => startRound());
