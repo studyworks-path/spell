@@ -1045,6 +1045,24 @@ body.no-aloud .say-btn { display: none !important; }
 .vid-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .vid-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.85rem; }
 .vid-foot a { color: var(--haem); font-weight: 700; white-space: nowrap; }
+.explain { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 10px 0 2px; }
+.explain[hidden] { display: none; }
+.ex-main { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--haem); color: #fff; font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; max-width: 100%; text-align: left; line-height: 1.25; }
+.ex-main svg { width: 16px; height: 16px; fill: currentColor; flex: none; }
+.ex-main:active, .ex-deep button:active, .ov-chip:active { transform: scale(0.97); }
+.ex-deep { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; font-size: 0.85rem; color: var(--muted, #6b6680); }
+.ex-deep button { border: 0; background: none; padding: 2px 2px; font: inherit; font-weight: 700; color: var(--haem); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.fc-text .explain { margin-top: 12px; font-family: var(--font-body, inherit); }
+.fc-text .ex-main { font-size: 0.88rem; padding: 7px 12px; }
+.ov-row { margin-top: 12px; }
+.ov-row p { margin: 0 0 6px; font-size: 0.88rem; font-weight: 700; }
+.ov-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ov-chip { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px 5px 9px; border-radius: 999px; border: 1.5px solid var(--haem); background: #fff; color: var(--haem); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.ov-chip svg { width: 12px; height: 12px; fill: currentColor; }
+#sumOverview { display: flex; justify-content: center; margin: 4px 0 10px; }
+#sumOverview[hidden] { display: none; }
+.vid-frame.wide { aspect-ratio: 16 / 9; max-height: none; }
+.vid-box.wide { width: min(100%, 720px); }
 .say-key { margin: 6px 0 2px; }
 .say-key summary { cursor: pointer; font-weight: 600; color: var(--haem); padding: 6px 0; }
 .say-key table { border-collapse: collapse; margin: 6px 0 4px; font-size: 0.9rem; }
@@ -1163,6 +1181,7 @@ body.no-aloud .say-btn { display: none !important; }
           <span class="gold-key"><span class="medal" data-level="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h4l1.5 5-3 1.5L7 2zm10 0h-4l-1.5 5 3 1.5L17 2z" fill="currentColor" opacity="0.55"/><circle cx="12" cy="15" r="7" fill="currentColor"/><circle cx="12" cy="15" r="4.6" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="1.3"/></svg></span>Gold: every term test-ready (30 s, no dashes)</span>
         </div>
         <div class="lec-grid" id="lecGrid"></div>
+        <div class="ov-row" id="ovRow"><p>Lecture overview videos</p><div class="ov-chips" id="ovChips"></div></div>
         </div>
       </details>
       <button type="button" class="row-btn" id="allBtn">
@@ -1232,6 +1251,7 @@ body.no-aloud .say-btn { display: none !important; }
     <p class="step-note" id="stepNote" hidden></p>
     <p class="answer-note" id="answerNote" hidden></p>
     <div class="after-row" id="afterRow" hidden><p class="say-note" id="sayNote" hidden></p><p class="parts" id="partsNote"></p><p class="means" id="meansNote" hidden></p></div>
+    <div class="explain" id="explainNote" hidden></div>
     <div class="actions">
       <button type="button" class="primary" id="meetBtn" hidden>Got it</button>
       <button type="button" class="primary" id="checkBtn">Check spelling</button>
@@ -1245,6 +1265,7 @@ body.no-aloud .say-btn { display: none !important; }
   <section class="card" id="summaryCard" hidden>
     <h2 id="summaryTitle">Round complete</h2>
     <p class="srs-note" id="srsNote"></p>
+    <div id="sumOverview" hidden></div>
     <div class="sum-level">
       <span class="sum-art" id="sumArt" aria-hidden="true"></span>
       <div class="sum-body">
@@ -1749,11 +1770,59 @@ function openShort(term, asHint) {
   f.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share";
   f.referrerPolicy = "strict-origin-when-cross-origin";
   f.allowFullscreen = true;
-  document.getElementById("vidFrame").replaceChildren(f);
+  const vf = document.getElementById("vidFrame");
+  vf.classList.remove("wide"); vf.parentElement.classList.remove("wide");
+  vf.replaceChildren(f);
   document.getElementById("vidNote").textContent = asHint ? "Tap play to hear it, then close this and spell it." : "Tap play to hear it, then say it yourself.";
   vidMusic = !music.paused; stopMusic();
   wrap.hidden = false;
   document.getElementById("vidClose").focus();
+}
+// explainer videos on YouTube, by lecture|term: m = main [id, title, start seconds], d = go-deeper links
+const EXPLAIN = {"1|Secondary brain injury": {"m": ["w0kyXISY80E", "CNS ischaemic response", 0], "d": [["9Wvlk26HFgU", "CO₂ and cerebral perfusion", 0]]}, "1|Monro-Kellie hypothesis": {"m": ["w0kyXISY80E", "CNS ischaemic response", 0], "d": [["9Wvlk26HFgU", "CO₂ and cerebral perfusion", 0]]}, "1|Cushing reflex": {"m": ["w0kyXISY80E", "CNS ischaemic response", 0], "d": []}, "1|Central nervous system ischaemic response": {"m": ["w0kyXISY80E", "CNS ischaemic response", 0], "d": []}, "1|Intracerebral haemorrhage": {"m": ["w0kyXISY80E", "CNS ischaemic response", 0], "d": []}, "1|Epidural haematoma": {"m": ["TIL1TmELuoo", "Cranial nerves", 0], "d": [["w0kyXISY80E", "CNS ischaemic response", 0]]}, "1|Subdural haematoma": {"m": ["w0kyXISY80E", "CNS ischaemic response", 0], "d": []}, "2|Stroke": {"m": ["8lwtL3NnL88", "Stroke types", 0], "d": [["hMD-h3m16a8", "BE-FAST", 0]]}, "2|Ischaemic stroke": {"m": ["8lwtL3NnL88", "Stroke types", 0], "d": [["hMD-h3m16a8", "BE-FAST", 0]]}, "2|Thrombotic stroke": {"m": ["8lwtL3NnL88", "Stroke types", 0], "d": []}, "2|Embolic stroke": {"m": ["8lwtL3NnL88", "Stroke types", 0], "d": []}, "2|Haemorrhagic stroke": {"m": ["8lwtL3NnL88", "Stroke types", 0], "d": [["hMD-h3m16a8", "BE-FAST", 0], ["w0kyXISY80E", "CNS ischaemic response", 0]]}, "2|Intracerebral haemorrhage": {"m": ["8lwtL3NnL88", "Stroke types", 0], "d": [["w0kyXISY80E", "CNS ischaemic response", 0]]}, "2|Subarachnoid haemorrhage": {"m": ["8lwtL3NnL88", "Stroke types", 0], "d": []}, "2|Transient ischaemic attack": {"m": ["hMD-h3m16a8", "BE-FAST", 0], "d": []}, "2|Ischaemic penumbra": {"m": ["8lwtL3NnL88", "Stroke types", 0], "d": []}, "2|Seizure": {"m": ["VjY82OHYhow", "Serotonin and seizures", 0], "d": []}, "2|Bell's palsy": {"m": ["TIL1TmELuoo", "Cranial nerves", 0], "d": []}, "3|Shock": {"m": ["jRqKDCHVISg", "Shock types", 0], "d": []}, "3|Hypovolaemic shock": {"m": ["jRqKDCHVISg", "Shock types", 0], "d": []}, "3|Cardiogenic shock": {"m": ["jRqKDCHVISg", "Shock types", 0], "d": [["9byTM28zvHA", "Pulse pressure", 0]]}, "3|Obstructive shock": {"m": ["jRqKDCHVISg", "Shock types", 0], "d": []}, "3|Distributive shock": {"m": ["jRqKDCHVISg", "Shock types", 0], "d": [["LcMe-fG05jU", "Anaphylaxis", 0]]}, "3|Sympathetic response": {"m": ["ZE9pooziAl0", "Baroreceptors and the SNS", 0], "d": [["uH4EETKXp4w", "The SNS in hypotension", 0]]}, "3|Renin-angiotensin-aldosterone system": {"m": ["sHk7iw8zXlQ", "RAAS and ADH", 0], "d": [["A24haYMimRM", "Beta blockers", 0]]}, "3|Compensated shock": {"m": ["9byTM28zvHA", "Pulse pressure", 0], "d": [["ZE9pooziAl0", "Baroreceptors and the SNS", 0], ["sHk7iw8zXlQ", "RAAS and ADH", 0]]}, "3|Trauma triad of death": {"m": ["gPmcSJFv_ak", "Trauma triad of death", 0], "d": []}, "3|Anaerobic metabolism": {"m": ["gPmcSJFv_ak", "Trauma triad of death", 0], "d": []}, "4|Anaphylactic shock": {"m": ["LcMe-fG05jU", "Anaphylaxis", 0], "d": [["FM49rDTwD_8", "Adrenaline", 0]]}, "4|Sensitisation": {"m": ["LcMe-fG05jU", "Anaphylaxis", 0], "d": []}, "4|Primary response": {"m": ["LcMe-fG05jU", "Anaphylaxis", 0], "d": []}, "4|Secondary response": {"m": ["LcMe-fG05jU", "Anaphylaxis", 0], "d": []}, "4|Histamine": {"m": ["LcMe-fG05jU", "Anaphylaxis", 0], "d": []}, "4|Septic shock": {"m": ["xyYg4kgtv68", "Sepsis", 0], "d": []}, "4|Innate immune response": {"m": ["xyYg4kgtv68", "Sepsis", 0], "d": []}, "4|Multiple organ dysfunction syndrome": {"m": ["xyYg4kgtv68", "Sepsis", 0], "d": []}, "4|Acute respiratory distress syndrome": {"m": ["xyYg4kgtv68", "Sepsis", 0], "d": []}, "4|Neurogenic shock": {"m": ["DC2bEiatAcA", "Spinal shock, neurogenic shock and AD", 254], "d": []}, "5|Ventilation-perfusion mismatch": {"m": ["fl58XvrGstA", "Oxygen-induced hypercapnia", 0], "d": []}, "5|Respiratory acidosis": {"m": ["EjqLlHQw5qk", "pH", 0], "d": [["fl58XvrGstA", "Oxygen-induced hypercapnia", 0]]}, "5|Respiratory alkalosis": {"m": ["8dACGTkBEDM", "Hyperventilation and CO₂", 0], "d": [["EjqLlHQw5qk", "pH", 0]]}, "5|Pulmonary embolism": {"m": ["QuyNWjImaDw", "Pulmonary embolism", 0], "d": []}, "5|Pleural effusion": {"m": ["fl7mlK_ObGU", "Starling forces", 0], "d": []}, "5|Haemothorax": {"m": ["ZWsNtPROSBE", "Pneumothorax", 0], "d": []}, "5|Pneumothorax": {"m": ["ZWsNtPROSBE", "Pneumothorax", 0], "d": []}, "5|Tension pneumothorax": {"m": ["ZWsNtPROSBE", "Pneumothorax", 0], "d": []}, "6|Chronic obstructive pulmonary disease": {"m": ["xsP6j3hW70Q", "COPD", 0], "d": [["D7IE-NwcfRI", "Ipratropium", 0]]}, "6|Emphysema": {"m": ["xsP6j3hW70Q", "COPD", 0], "d": []}, "6|Chronic bronchitis": {"m": ["xsP6j3hW70Q", "COPD", 0], "d": []}, "6|Alpha-1 antitrypsin deficiency": {"m": ["xsP6j3hW70Q", "COPD", 0], "d": []}, "6|Lung hyperinflation": {"m": ["xsP6j3hW70Q", "COPD", 0], "d": []}, "6|Asthma": {"m": ["MA-baVIr63w", "Asthma", 0], "d": [["NThfeY0oSXA", "Beta-2 agonists", 0]]}, "6|Early-phase asthma response": {"m": ["MA-baVIr63w", "Asthma", 0], "d": []}, "6|Late-phase asthma response": {"m": ["MA-baVIr63w", "Asthma", 0], "d": []}, "6|Status asthmaticus": {"m": ["MA-baVIr63w", "Asthma", 0], "d": []}, "6|Oxygen-induced hypercapnia": {"m": ["fl58XvrGstA", "Oxygen-induced hypercapnia", 0], "d": []}, "7|Coronary artery disease": {"m": ["GvYV9tEvs50", "Coronary artery disease overview", 0], "d": []}, "7|Ischaemic heart disease": {"m": ["GvYV9tEvs50", "Coronary artery disease overview", 0], "d": []}, "7|Acute coronary syndrome": {"m": ["GvYV9tEvs50", "Coronary artery disease overview", 0], "d": [["dVIzC7LS4Is", "Unstable angina", 0], ["XcHHoKKW2gM", "NSTEMI", 0], ["ShkeiASgxZ4", "STEMI", 0]]}, "7|Stable angina": {"m": ["G1j3fTV-TBE", "Stable angina", 0], "d": []}, "7|Vasospastic angina": {"m": ["dIGlJB6o7H8", "Vasospastic angina", 0], "d": []}, "7|Unstable angina": {"m": ["dVIzC7LS4Is", "Unstable angina", 0], "d": [["f2kkoaeOkPo", "Troponin", 0]]}, "7|Non-ST-elevation myocardial infarction": {"m": ["XcHHoKKW2gM", "NSTEMI", 0], "d": [["f2kkoaeOkPo", "Troponin", 0]]}, "7|ST-elevation myocardial infarction": {"m": ["ShkeiASgxZ4", "STEMI", 0], "d": []}, "7|Myocardial infarction": {"m": ["ShkeiASgxZ4", "STEMI", 0], "d": [["XcHHoKKW2gM", "NSTEMI", 0], ["f2kkoaeOkPo", "Troponin", 0]]}, "7|Heart failure": {"m": ["kjPRXjsXAiI", "Heart failure", 0], "d": []}, "7|Systolic heart failure": {"m": ["kjPRXjsXAiI", "Heart failure", 0], "d": []}, "7|Diastolic heart failure": {"m": ["kjPRXjsXAiI", "Heart failure", 0], "d": []}, "7|Left-sided heart failure": {"m": ["kjPRXjsXAiI", "Heart failure", 0], "d": []}, "7|Right-sided heart failure": {"m": ["kjPRXjsXAiI", "Heart failure", 0], "d": []}, "7|Cardiogenic pulmonary oedema": {"m": ["VXDO8rDGLu0", "Cardiogenic pulmonary oedema", 0], "d": [["fl7mlK_ObGU", "Starling forces", 0]]}, "7|Cor pulmonale": {"m": ["0Al3GgjT8vs", "Cor pulmonale", 0], "d": [["xsP6j3hW70Q", "COPD", 0]]}, "7|Cardiac tamponade": {"m": ["F47j1Crl_1Y", "H's and T's", 0], "d": [["9byTM28zvHA", "Pulse pressure", 0]]}, "7|Beck's triad": {"m": ["F47j1Crl_1Y", "H's and T's", 0], "d": []}, "9|Hyperkalaemia": {"m": ["OSKPzJvX-TM", "Hyperkalaemia and the QRS", 0], "d": []}, "9|Acute tubular necrosis": {"m": ["0JbhAgy0jSk", "Crush injury", 0], "d": []}, "9|Intrinsic acute kidney injury": {"m": ["0JbhAgy0jSk", "Crush injury", 0], "d": []}, "10|Type 1 diabetes mellitus": {"m": ["3WqymkuI2io", "Type 1 diabetes and DKA", 0], "d": [["KwPe9QN2qK4", "The 3 Ps", 0], ["S1H5VQGQLgo", "Glucose regulation", 0]]}, "10|Type 2 diabetes mellitus": {"m": ["hK_nBg0FHy0", "Type 1 vs type 2 diabetes", 0], "d": [["KwPe9QN2qK4", "The 3 Ps", 0], ["S1H5VQGQLgo", "Glucose regulation", 0]]}, "10|Diabetic ketoacidosis": {"m": ["3WqymkuI2io", "Type 1 diabetes and DKA", 0], "d": [["05uInQtNHJE", "Why fat burns make ketones", 0], ["vrlc1F0msuM", "HHS", 0]]}, "10|Hyperosmolar hyperglycaemic state": {"m": ["vrlc1F0msuM", "HHS", 0], "d": []}, "10|Neurogenic diabetes insipidus": {"m": ["sHk7iw8zXlQ", "RAAS and ADH", 0], "d": []}, "10|Nephrogenic diabetes insipidus": {"m": ["sHk7iw8zXlQ", "RAAS and ADH", 0], "d": []}, "11|Systemic inflammatory response syndrome": {"m": ["xyYg4kgtv68", "Sepsis", 0], "d": []}, "11|Hypovolaemic shock": {"m": ["jRqKDCHVISg", "Shock types", 0], "d": []}, "12|Spinal cord shock": {"m": ["DC2bEiatAcA", "Spinal shock, neurogenic shock and AD", 125], "d": []}, "12|Neurogenic shock": {"m": ["DC2bEiatAcA", "Spinal shock, neurogenic shock and AD", 254], "d": []}, "12|Autonomic dysreflexia": {"m": ["DC2bEiatAcA", "Spinal shock, neurogenic shock and AD", 352], "d": []}, "12|Spinal cord injury": {"m": ["3xSFmItxrlU", "Myotomes", 0], "d": [["1kZkZVm7KyM", "Log roll", 0]]}, "12|Paraplegia": {"m": ["3xSFmItxrlU", "Myotomes", 0], "d": []}, "12|Tetraplegia": {"m": ["3xSFmItxrlU", "Myotomes", 0], "d": []}, "12|Secondary spinal cord injury": {"m": ["1kZkZVm7KyM", "Log roll", 0], "d": []}};
+const OVERVIEW = {"1": {"m": ["w0kyXISY80E", "CNS ischaemic response", 0], "d": [["9Wvlk26HFgU", "CO₂ and cerebral perfusion", 0]]}, "2": {"m": ["8lwtL3NnL88", "Stroke types", 0], "d": [["hMD-h3m16a8", "BE-FAST", 0]]}, "3": {"m": ["jRqKDCHVISg", "Shock types", 0], "d": []}, "7": {"m": ["Tk-ODL6jPwY", "Blood flow through the heart", 0], "d": [["GvYV9tEvs50", "Coronary artery disease overview", 0]]}, "8": {"m": ["kZsTbapwSvQ", "Abdominal quadrants", 0], "d": []}, "12": {"m": ["3xSFmItxrlU", "Myotomes", 0], "d": []}};
+function openExplain(v) {
+  const [id, title, t] = v, wrap = document.getElementById("vidWrap");
+  if (!wrap) return;
+  document.getElementById("vidTitle").textContent = title;
+  const out = document.getElementById("vidOut");
+  out.href = "https://youtu.be/" + id + (t ? "?t=" + t : "");
+  out.hidden = false;
+  const f = document.createElement("iframe");
+  f.src = "https://www.youtube.com/embed/" + id + "?playsinline=1&rel=0" + (t ? "&start=" + t : "");
+  f.title = title;
+  f.allow = "accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share";
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.allowFullscreen = true;
+  const fr = document.getElementById("vidFrame");
+  fr.classList.add("wide"); fr.parentElement.classList.add("wide");
+  fr.replaceChildren(f);
+  document.getElementById("vidNote").textContent = t ? "Starts at the part on this term. Tap play to watch." : "Tap play to watch.";
+  vidMusic = !music.paused; stopMusic();
+  wrap.hidden = false;
+  document.getElementById("vidClose").focus();
+}
+function exBtn(v, cls, label) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = cls;
+  b.innerHTML = cls === "ex-main" || cls === "ov-chip" ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></svg>' : "";
+  b.appendChild(document.createTextNode(label));
+  b.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); openExplain(v); });
+  b.addEventListener("keydown", e => e.stopPropagation());
+  return b;
+}
+// fills el with "Watch the explainer" and any go-deeper links; returns false when there is no video
+function explainEl(ex, el, mainLabel) {
+  el.replaceChildren();
+  if (!ex) return false;
+  el.appendChild(exBtn(ex.m, "ex-main", mainLabel || "Watch the explainer"));
+  if (ex.d.length) {
+    const p = document.createElement("div"); p.className = "ex-deep";
+    const l = document.createElement("span"); l.textContent = "Go deeper:"; p.appendChild(l);
+    ex.d.forEach(v => p.appendChild(exBtn(v, "", v[1])));
+    el.appendChild(p);
+  }
+  return true;
 }
 function closeShort() {
   const wrap = document.getElementById("vidWrap");
@@ -3060,6 +3129,11 @@ LECTURES.forEach(L => {
   b.addEventListener("click", () => go("lecture-" + L.n));
   els.lecGrid.appendChild(b);
 });
+(function overviewChips() {
+  const box = document.getElementById("ovChips");
+  LECTURES.forEach(L => { const o = OVERVIEW[L.n]; if (o) box.appendChild(exBtn(o.m, "ov-chip", lecName(L.n))); });
+  document.getElementById("ovRow").hidden = !box.children.length;
+})();
 els.allBtn.addEventListener("click", () => go("all"));
 els.reviewBtn.addEventListener("click", () => go("review"));
 els.hsBtn.addEventListener("click", () => go("hot-seat"));
@@ -3250,6 +3324,7 @@ function showTerm() {
   els.meetBox.hidden = true;
   els.meetBtn.hidden = true;
   els.afterRow.hidden = true;
+  els.explainNote.hidden = true; els.explainNote.replaceChildren();
   stopSpeech();
   els.stepNote.hidden = true;
   stopT30();
@@ -3617,6 +3692,7 @@ function finish(status) {
   const asay = sayEl(cur.item.a, els.sayNote);
   els.sayNote.hidden = !asay;
   els.afterRow.hidden = !(asay || ap || am);
+  els.explainNote.hidden = !explainEl(EXPLAIN[keyOf(order[pos])], els.explainNote);
   els.okb.hidden = true;
   const slow = !!cur.t0 && performance.now() - cur.t0 > 30000 * extraMul();
   stopT30();
@@ -3714,6 +3790,8 @@ function showSummary() {
     : "Every round makes your memory stronger";
   paintMeter(document.getElementById("sumMeter"), pr.have, 0, pr.need);
   document.getElementById("sumNext").textContent = LEVELS[lst.lv].name + " · " + pr.txt;
+  { const so = document.getElementById("sumOverview"), o = currentSet && currentSet.kind === "lec" ? OVERVIEW[currentSet.n] : null;
+    so.hidden = !(o && explainEl({ m: o.m, d: [] }, so, "Watch the lecture overview")); }
   els.card.hidden = true;
   els.summaryCard.hidden = false;
   els.count.textContent = "Round complete: " + plural(t.done, "term");
@@ -3797,7 +3875,7 @@ els.supportSel.addEventListener("change", () => {
 
 /* ---------- On-screen keyboard (so the phone keyboard doesn't cover the screen) ---------- */
 els.okb = $("okb");
-Object.assign(els, { meetSay: $("meetSay"), sayNote: $("sayNote"), meetMeans: $("meetMeans"), meansNote: $("meansNote"), meetParts: $("meetParts"), partsNote: $("partsNote"), afterRow: $("afterRow"), dysMode: $("dysMode"),
+Object.assign(els, { meetSay: $("meetSay"), sayNote: $("sayNote"), meetMeans: $("meetMeans"), meansNote: $("meansNote"), meetParts: $("meetParts"), partsNote: $("partsNote"), afterRow: $("afterRow"), explainNote: $("explainNote"), dysMode: $("dysMode"),
   meetBox: $("meetBox"), meetTerm: $("meetTerm"), meetBtn: $("meetBtn"), stepNote: $("stepNote"),
   stepRow: $("stepRow"), stepDots: $("stepDots"), stepTxt: $("stepTxt"), t30: $("t30"), t30Fill: $("t30Fill"), t30Txt: $("t30Txt") });
 els.appKb = $("appKb");
@@ -4642,6 +4720,7 @@ function fcNext() {
   if (termFirst) setDesc(fcEls.back, item.d); else fcEls.back.textContent = item.a;
   fcEls.back.className = "fc-text" + (termFirst ? "" : " term");
   { const sy = document.createElement("span"); sy.className = "say-note"; if (sayEl(item.a, sy)) (termFirst ? fcEls.front : fcEls.back).appendChild(sy); }
+  { const ex = document.createElement("div"); ex.className = "explain"; if (explainEl(EXPLAIN[keyOf(fc.cur)], ex)) fcEls.back.appendChild(ex); }
   fcEls.lecHint.textContent = lecName(item.lec) + ": " + item.topic;
   fc.busy = false;
   fcEls.card.focus({ preventScroll: true });
