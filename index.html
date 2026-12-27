@@ -609,6 +609,7 @@ body.celeb-open .stk-pop { display: none; }   /* the credits note at the bottom 
   opacity: 0; pointer-events: none; transition: opacity 200ms ease, transform 200ms ease;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+body:has(#settingsSheet:not([hidden])) .toast { z-index: 90; }
 .lec .num { font-family: var(--font-body); font-weight: 700; font-size: 0.88rem; color: var(--eosin); }
 .lec .t { font-size: 1rem; }
 .lec .n { font-size: 0.85rem; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
@@ -1560,6 +1561,8 @@ body.no-aloud .say-btn { display: none !important; }
     <div class="set-row"><label for="supportSel">Help while spelling</label><select id="supportSel"><option value="auto">Steps up as you learn</option><option value="2">Dashes + first letter</option><option value="3">Dashes only</option><option value="4">No dashes</option></select></div>
     <p class="small-note set-explain">"Steps up as you learn" gives each term less help as you get it right: a flashcard first, then dashes with the first letter, dashes only, no dashes, and finally 30 seconds like the real test. A slip moves that term back one step.</p>
     <label class="toggle" for="appKb"><input type="checkbox" id="appKb"> Use the app's keyboard instead of the phone's</label>
+    <div class="set-row"><label for="mixSel">Sound with other music</label><select id="mixSel"><option value="mix">Keep my music playing</option><option value="solo">Name That Pathology only</option></select></div>
+    <p class="small-note set-explain">Keep my music playing lets Spotify or Apple Music carry on while you use Name That Pathology and its games. Name That Pathology's sounds play over the top, and they stay quiet when your phone is on silent. Name That Pathology only pauses your other music whenever Name That Pathology makes a sound. You can turn Name That Pathology's own music off with the music button.</p>
     <label class="toggle" for="celebOn"><input type="checkbox" id="celebOn"> Celebration video when you earn a badge, level up or reach your daily goal</label>
     <div class="set-row"><span class="small-note">It plays with sound, so check your volume.</span><button type="button" id="celebTry">Watch it</button></div>
     <p class="small-note set-explain" id="celebStatus" hidden></p>
@@ -5016,6 +5019,29 @@ if (stFreezeNote) setTimeout(() => toast(stFreezeNote), stMoveNote ? 4800 : 1300
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
 }
+</script>
+<script>
+/* ================= Sound alongside other apps =================
+   By default a phone gives a web page's sound the speaker and pauses Spotify or Apple Music,
+   even for a short game sound. "ambient" asks to mix with whatever is already playing
+   (iPhone and iPad, iOS 16.4 and later; other browsers ignore it). Ambient sound also
+   follows the silent switch, so "Name That Pathology only" in Settings switches back to "playback". */
+function soundMix() { return load("sound-mix") !== "false"; }
+function applyAudioSession() {
+  try { if (navigator.audioSession) navigator.audioSession.type = soundMix() ? "ambient" : "playback"; } catch (e) {}
+}
+applyAudioSession();
+(function mixSetting() {
+  const sel = document.getElementById("mixSel");
+  if (!sel) return;
+  sel.value = soundMix() ? "mix" : "solo";
+  sel.addEventListener("change", () => {
+    const choice = sel.value;
+    store("sound-mix", String(choice === "mix"));
+    applyAudioSession();
+    toast(choice === "mix" ? "Your music will keep playing alongside Name That Pathology." : "Name That Pathology will pause other music while it plays sound.");
+  });
+})();
 </script>
 </body>
 </html>
